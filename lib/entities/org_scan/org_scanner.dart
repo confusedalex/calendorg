@@ -7,14 +7,18 @@ class OrgHeading {
   OrgHeading({required this.level, required this.keyword});
 }
 
-const knownStates = ['TODO', 'WAIT', 'DONE'];
+final _levelRegex = RegExp(r'^(\*+) ');
 
-OrgHeading parseSection(String markup, List<String> todoStates) {
-  final words = markup.split(' ');
-  final level = words.first.length;
-  final keyword = todoStates.firstWhereOrNull(
-    (keyword) => keyword == words.elementAt(1),
-  );
+OrgHeading? parseSection(String line, List<String> todoStates) {
+  final level = _levelRegex.matchAsPrefix(line);
 
-  return OrgHeading(level: level, keyword: keyword);
+  if (level == null) return null;
+
+  final words = line.split(' ');
+
+  final keyword = words.length > 1
+      ? todoStates.firstWhereOrNull((keyword) => keyword == words.elementAt(1))
+      : null;
+
+  return OrgHeading(level: level.group(1)!.length, keyword: keyword);
 }

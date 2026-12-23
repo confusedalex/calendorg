@@ -1,20 +1,27 @@
 import 'package:calendorg/entities/org_scan/org_scanner.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+const todoStates = ['TODO', 'WAIT', 'DONE'];
+
 void main() {
-  const todoStates = ['TODO', 'WAIT', 'DONE'];
   group('parseSection', () {
+    group('invalid headline', () {
+      invalidHeadline(' * item');
+      invalidHeadline('*bold*');
+      invalidHeadline('*');
+    });
     test('should calculate correct levels', () {
       final markup = Stream.fromIterable(const [
         '* TODO This is a title <2026-10-08 Thu 23:12> :abc:',
         '** WAIT Review Pull Request #14',
         '*** DONE Call Mom',
+        '*** ',
         '****** DONE Bake cake',
       ]);
 
       expect(
-        markup.map((m) => parseSection(m, todoStates).level),
-        emitsInOrder([1, 2, 3, 6]),
+        markup.map((m) => parseSection(m, todoStates)?.level),
+        emitsInOrder([1, 2, 3, 3, 6]),
       );
     });
     test('should correctlt detect TODO states', () {
@@ -28,9 +35,15 @@ void main() {
       ]);
 
       expect(
-        markup.map((m) => parseSection(m, todoStates).keyword),
+        markup.map((m) => parseSection(m, todoStates)?.keyword),
         emitsInOrder(['TODO', 'WAIT', 'DONE', isNull, isNull, isNull]),
       );
     });
+  });
+}
+
+void invalidHeadline(String markup) {
+  test('should return null for $markup', () {
+    expect(parseSection(markup, todoStates), isNull);
   });
 }
