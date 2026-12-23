@@ -10,6 +10,17 @@ void main() {
       invalidHeadline('*bold*');
       invalidHeadline('*');
     });
+    group('expect title', () {
+      expectTitle('* TODO Call mom', 'Call mom');
+      expectTitle('* TODOS list', 'TODOS list');
+      expectTitle(
+        '* TODO                 Call mom                ',
+        'Call mom',
+      );
+      expectTitle('* Call mom', 'Call mom');
+      expectTitle('* TODO', '');
+      expectTitle('** ', '');
+    });
     test('should calculate correct levels', () {
       final markup = Stream.fromIterable(const [
         '* TODO This is a title <2026-10-08 Thu 23:12> :abc:',
@@ -45,5 +56,11 @@ void main() {
 void invalidHeadline(String markup) {
   test('should return null for $markup', () {
     expect(parseSection(markup, todoStates), isNull);
+  });
+}
+
+void expectTitle(String line, String title) {
+  test('should return correct title for $line', () {
+    expect(parseSection(line, todoStates)?.title, equals(title));
   });
 }
