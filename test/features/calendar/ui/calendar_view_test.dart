@@ -107,7 +107,7 @@ void main() {
       expect(
         find.byWidgetPredicate(
           (widget) =>
-              widget is CircleAvatar && widget.backgroundColor == Colors.blue,
+              widget is CircleAvatar && widget.backgroundColor == untaggedColor,
         ),
         findsNWidgets(5),
       );

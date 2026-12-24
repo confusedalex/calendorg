@@ -13,6 +13,8 @@ const tagPalette = <Color>[
   Color(0xFF7A7F87),
 ];
 
+final untaggedColor = tagPalette.last;
+
 Color nextTagColor(Iterable<TagColor> used) {
   final taken = used.map((t) => t.color.value32bit).toSet();
   return tagPalette.firstWhere(

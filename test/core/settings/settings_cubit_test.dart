@@ -145,10 +145,10 @@ void main() {
       );
     });
 
-    test('returns blue when no tag matches', () {
+    test('returns the untagged color when no tag matches', () {
       expect(
         settings.tagColorOf(FakeEntry(['work'])),
-        isSameColorAs(Colors.blue),
+        isSameColorAs(untaggedColor),
       );
     });
 

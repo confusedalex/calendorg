@@ -21,7 +21,7 @@ class AppSettings {
   Color tagColorOf(OrgEntry entry) => tagColors
       .firstWhere(
         (tagColor) => entry.tags.contains(tagColor.tag),
-        orElse: () => const TagColor('', Colors.blue),
+        orElse: () => TagColor('', untaggedColor),
       )
       .color;
 
