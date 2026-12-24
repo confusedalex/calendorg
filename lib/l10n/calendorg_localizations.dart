@@ -541,6 +541,36 @@ abstract class CalendorgLocalizations {
   /// **'{count, plural, =1{1 day overdue} other{{count} days overdue}}'**
   String days_overdue(int count);
 
+  /// No description provided for @due_in_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{due tomorrow} other{due in {count} days}}'**
+  String due_in_days(int count);
+
+  /// No description provided for @deadline_warnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline warnings'**
+  String get deadline_warnings;
+
+  /// No description provided for @deadline_warnings_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show upcoming deadlines under Today. A delay like -3d on the deadline wins.'**
+  String get deadline_warnings_hint;
+
+  /// No description provided for @deadline_warning_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get deadline_warning_off;
+
+  /// No description provided for @deadline_warning_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day ahead} other{{count} days ahead}}'**
+  String deadline_warning_days(int count);
+
   /// No description provided for @range_day.
   ///
   /// In en, this message translates to:

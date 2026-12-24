@@ -73,6 +73,15 @@ void main() {
       expect((await reloaded()).themeMode, ThemeMode.light);
     });
 
+    test('saves the deadline warning days', () async {
+      expect(cubit.state.deadlineWarningDays, 14);
+
+      await cubit.setDeadlineWarningDays(3);
+
+      expect(cubit.state.deadlineWarningDays, 3);
+      expect((await reloaded()).deadlineWarningDays, 3);
+    });
+
     test('saves the starting day', () async {
       await cubit.setStartingDay(StartingDayOfWeek.sunday);
 

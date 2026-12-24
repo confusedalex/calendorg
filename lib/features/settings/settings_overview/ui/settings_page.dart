@@ -8,6 +8,7 @@ import '../../../../core/logging.dart';
 import '../../../../core/settings/settings_cubit.dart';
 import '../../../../util.dart';
 import '../../agenda_files/ui/agenda_page.dart';
+import '../../deadline_warning/ui/deadline_warning_dialog.dart';
 import '../../debug/ui/debug_page.dart';
 import '../../starting_day/ui/starting_day_dialog.dart';
 import '../../tags/ui/tags_page.dart';
@@ -21,6 +22,9 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeMode = context.select(
       (SettingsCubit cubit) => cubit.state.themeMode,
+    );
+    final warningDays = context.select(
+      (SettingsCubit cubit) => cubit.state.deadlineWarningDays,
     );
     final directory = context.select(
       (OrgFilesCubit cubit) => cubit.state.directory?.fileName,
@@ -55,6 +59,15 @@ class SettingsPage extends StatelessWidget {
           onTap: () => showDialog(
             context: context,
             builder: (_) => const StartingDateDialog(),
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.notifications_none),
+          title: Text(context.l10n.deadline_warnings),
+          subtitle: Text(deadlineWarningLabel(context.l10n, warningDays)),
+          onTap: () => showDialog(
+            context: context,
+            builder: (_) => const DeadlineWarningDialog(),
           ),
         ),
         ListTile(

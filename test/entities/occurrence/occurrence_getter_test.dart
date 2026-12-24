@@ -84,6 +84,41 @@ void main() {
     });
   });
 
+  group('deadlineWarningsOn', () {
+    final day = DateTime(2025, 5, 10);
+    const done = ['DONE'];
+    List<int> offsets(String markup, int warningDays) => deadlineWarningsOn(
+      parseEntries(markup),
+      day,
+      doneKeywords: done,
+      warningDays: warningDays,
+    ).map((o) => o.dayOffset).toList();
+
+    test('warns about deadlines inside the window', () {
+      const markup =
+          '* TODO Soon\nDEADLINE: <2025-05-14 Wed>\n'
+          '* TODO Far\nDEADLINE: <2025-06-20 Fri>\n'
+          '* TODO Today\nDEADLINE: <2025-05-10 Sat>\n'
+          '* DONE Done\nDEADLINE: <2025-05-12 Mon>\n';
+
+      expect(offsets(markup, 14), [-4]);
+      expect(offsets(markup, 3), isEmpty);
+    });
+
+    test('is off with zero days', () {
+      expect(offsets('* TODO Soon\nDEADLINE: <2025-05-11 Sun>\n', 0), isEmpty);
+    });
+
+    test('a delay on the timestamp wins over the setting', () {
+      const markup =
+          '* TODO Short\nDEADLINE: <2025-05-14 Wed -2d>\n'
+          '* TODO Long\nDEADLINE: <2025-05-30 Fri -3w>\n';
+
+      expect(offsets(markup, 7), [-20]);
+      expect(offsets(markup, 0), [-20]);
+    });
+  });
+
   group('agendaOccurrences', () {
     test('shows an overdue repeating task once under today', () {
       final entries = parseEntries(

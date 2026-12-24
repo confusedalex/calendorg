@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:org_parser/org_parser.dart';
 
 import '../habit/habit.dart';
 import '../org_entry/org_entry.dart';
@@ -58,14 +59,66 @@ List<Occurrence> overdueOn(
   ];
 }
 
+List<Occurrence> deadlineWarningsOn(
+  List<OrgEntry> entries,
+  DateTime today, {
+  required List<String> doneKeywords,
+  required int warningDays,
+}) {
+  final day = DateTime(today.year, today.month, today.day);
+  final todayNumber = dayNumber(day);
+  return [
+    for (final entry in entries)
+      if (entry.deadline case final deadline?
+          when !doneKeywords.contains(entry.todoKeyword) &&
+              OrgHabit.of(entry) == null)
+        if (dayNumber(deadline.startDateTime) - todayNumber case final left
+            when left > 0 && left <= (_warningDelayOf(deadline) ?? warningDays))
+          Occurrence(
+            entry: entry,
+            date: day,
+            kind: OccurrenceKind.deadline,
+            timestamp: deadline,
+            dayOffset: -left,
+          ),
+  ];
+}
+
+int? _warningDelayOf(OrgTimestamp timestamp) {
+  final modifiers = switch (timestamp) {
+    OrgSimpleTimestamp(:final modifiers) => modifiers,
+    OrgTimeRangeTimestamp(:final modifiers) => modifiers,
+    OrgDateRangeTimestamp() => const <OrgTimestampModifier>[],
+  };
+  final delay = modifiers.where((m) => m.isDelay).firstOrNull;
+  final value = int.tryParse(delay?.value ?? '');
+  if (delay == null || value == null) return null;
+  return switch (delay.unit) {
+    'w' => value * 7,
+    'm' => value * 30,
+    'y' => value * 365,
+    'h' => 0,
+    _ => value,
+  };
+}
+
 List<Occurrence> agendaOccurrences(
   List<OrgEntry> entries,
   DateTime now, {
   required int days,
   required List<String> doneKeywords,
+  int warningDays = 0,
 }) {
   final today = DateTime(now.year, now.month, now.day);
-  final carriedOver = overdueOn(entries, today, doneKeywords: doneKeywords);
+  final carriedOver = [
+    ...overdueOn(entries, today, doneKeywords: doneKeywords),
+    ...deadlineWarningsOn(
+      entries,
+      today,
+      doneKeywords: doneKeywords,
+      warningDays: warningDays,
+    ),
+  ];
   bool isCarriedOver(Occurrence o) =>
       carriedOver.any((c) => identical(c.entry, o.entry) && c.kind == o.kind);
 

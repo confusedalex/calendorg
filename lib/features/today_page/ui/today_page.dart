@@ -29,12 +29,16 @@ class TodayPage extends StatelessWidget {
     final doneKeywords = context.select(
       (SettingsCubit cubit) => cubit.state.todoStates.done,
     );
+    final warningDays = context.select(
+      (SettingsCubit cubit) => cubit.state.deadlineWarningDays,
+    );
     const days = 3;
     final occurrences = agendaOccurrences(
       entries,
       DateTime.now(),
       days: days,
       doneKeywords: doneKeywords,
+      warningDays: warningDays,
     );
     final byDay = groupBy(occurrences, (o) => dateKey(o.date));
     final theme = Theme.of(context);

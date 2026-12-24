@@ -193,7 +193,11 @@ class _Details extends StatelessWidget {
         ),
       if (kind == OccurrenceKind.deadline)
         TextSpan(
-          text: offset > 0 ? l10n.days_overdue(offset) : l10n.deadline,
+          text: switch (offset) {
+            > 0 => l10n.days_overdue(offset),
+            < 0 => l10n.due_in_days(-offset),
+            _ => l10n.deadline,
+          },
           style: TextStyle(color: colors.error, fontWeight: FontWeight.w600),
         ),
       if (kind == OccurrenceKind.timestamp &&

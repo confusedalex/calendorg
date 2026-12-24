@@ -130,6 +130,21 @@
       "count": { "type": "int" }
     }
   },
+  "due_in_days": "{count, plural, =1{due tomorrow} other{due in {count} days}}",
+  "@due_in_days": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "deadline_warnings": "Deadline warnings",
+  "deadline_warnings_hint": "Show upcoming deadlines under Today. A delay like -3d on the deadline wins.",
+  "deadline_warning_off": "Off",
+  "deadline_warning_days": "{count, plural, =1{1 day ahead} other{{count} days ahead}}",
+  "@deadline_warning_days": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "range_day": "day {day} of {total}",
   "@range_day": {
     "placeholders": {

@@ -272,6 +272,38 @@ class CalendorgLocalizationsEn extends CalendorgLocalizations {
   }
 
   @override
+  String due_in_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'due in $count days',
+      one: 'due tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deadline_warnings => 'Deadline warnings';
+
+  @override
+  String get deadline_warnings_hint =>
+      'Show upcoming deadlines under Today. A delay like -3d on the deadline wins.';
+
+  @override
+  String get deadline_warning_off => 'Off';
+
+  @override
+  String deadline_warning_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ahead',
+      one: '1 day ahead',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String range_day(int day, int total) {
     return 'day $day of $total';
   }
