@@ -22,6 +22,14 @@ void main() {
       expectTitle('** ', '');
       expectTitle('* :@phone:home:family:', '');
       expectTitle('* TODO :work:', '');
+      expectTitle('* TODO [#A] Call', 'Call');
+      expectTitle('* [#65] Call', '[#65] Call');
+    });
+    test('title positions point at the title in the line', () {
+      const line = '** TODO [#A]   Call mom   :work:';
+      final heading = parseSection(line, todoStates)!;
+
+      expect(line.substring(heading.titleStart, heading.titleEnd), 'Call mom');
     });
     group('expect correct tags', () {
       expectTags('* TODO Call mom :@phone:', ['@phone']);
@@ -30,6 +38,13 @@ void main() {
       expectTags('* Call :work:           ', ['work']);
       expectTags('* Meeting at 10:30:', []);
       expectTags('* Call :my tag:', []);
+    });
+    group('expect priority', () {
+      expectPriority('* TODO [#A] Call', 'A');
+      expectPriority('* [#27] Call', '27');
+      expectPriority('* [#65] Call', null);
+      expectPriority('* Review [#A] List', null);
+      expectPriority('* TODO [#a] Call', null);
     });
     test('should calculate correct levels', () {
       final markup = Stream.fromIterable(const [
@@ -78,5 +93,11 @@ void expectTitle(String line, String title) {
 void expectTags(String line, List<String> tags) {
   test('should return correct tags for $line', () {
     expect(parseSection(line, todoStates)?.tags, equals(tags));
+  });
+}
+
+void expectPriority(String line, String? priority) {
+  test('should return correct priority for $line', () {
+    expect(parseSection(line, todoStates)?.priority, equals(priority));
   });
 }

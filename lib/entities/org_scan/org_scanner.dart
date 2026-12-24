@@ -4,18 +4,25 @@ class OrgHeading {
   final int level;
   final String? keyword;
   final String title;
+  final int titleStart;
+  final int titleEnd;
   final List<String> tags;
+  final String? priority;
 
   OrgHeading({
     required this.level,
     required this.keyword,
     required this.title,
     required this.tags,
+    required this.titleStart,
+    required this.titleEnd,
+    required this.priority,
   });
 }
 
 final _levelRegex = RegExp(r'^(\*+) +');
 final _tagsRegex = RegExp(r' (:(?:[A-Za-z0-9_@#%]+:)+)\s*$');
+final _priorityRegex = RegExp(r'\[#([A-Z]|[0-9]{1,2})\]');
 
 OrgHeading? parseSection(String line, List<String> todoStates) {
   final level = _levelRegex.matchAsPrefix(line);
@@ -29,6 +36,19 @@ OrgHeading? parseSection(String line, List<String> todoStates) {
   if (todoStates.contains(secondWord)) {
     keyword = secondWord;
     pos = end;
+  }
+
+  pos = _skipSpaces(line, pos);
+
+  String? priority;
+  final priorityMatch = _priorityRegex.matchAsPrefix(line, pos);
+  final priorityString = priorityMatch?.group(1);
+  if (priorityMatch != null && priorityString != null) {
+    final priorityNumber = int.tryParse(priorityString);
+    if (priorityNumber == null || priorityNumber <= 64) {
+      priority = priorityString;
+      pos = priorityMatch.end;
+    }
   }
 
   List<String> tags = const [];
@@ -52,7 +72,10 @@ OrgHeading? parseSection(String line, List<String> todoStates) {
     level: level.group(1)!.length,
     keyword: keyword,
     title: title,
+    titleStart: titleStart,
+    titleEnd: titleEnd,
     tags: tags,
+    priority: priority,
   );
 }
 
