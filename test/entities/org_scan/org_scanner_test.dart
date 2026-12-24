@@ -17,7 +17,7 @@ void main() {
         '* TODO                 Call mom                ',
         'Call mom',
       );
-      expectTitle('* Call mom', 'Call mom');
+      expectTitle('* Call mom ', 'Call mom');
       expectTitle('* TODO', '');
       expectTitle('** ', '');
     });
