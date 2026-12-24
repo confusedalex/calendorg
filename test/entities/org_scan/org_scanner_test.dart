@@ -110,10 +110,10 @@ void main() {
       expect(sections.first.start, 6);
       expect(sections.first.end, 15);
       expect(sections.last.end, text.length);
-      expect(
-        sections.map((s) => text.substring(s.start, s.end)),
-        ['* A\nbody\n', '* B'],
-      );
+      expect(sections.map((s) => text.substring(s.start, s.end)), [
+        '* A\nbody\n',
+        '* B',
+      ]);
     });
 
     test('keeps sub-headings as their own sections', () {
@@ -128,6 +128,47 @@ void main() {
       expect(sections.single.lines, isEmpty);
       expect(sections.single.end, 4);
     });
+  });
+  group('timestamps', () {
+    expectTimestamps('* Meeting <2026-10-08 Thu 10:00>', [
+      (start: 10, markup: '<2026-10-08 Thu 10:00>'),
+    ]);
+    expectTimestamps('* A\n<2026-10-08>', [(start: 4, markup: '<2026-10-08>')]);
+    expectTimestamps('* A\n<2026-10-08>--<2026-10-10>', [
+      (start: 4, markup: '<2026-10-08>--<2026-10-10>'),
+    ]);
+    expectTimestamps('* A\nsee <2026-01-01> and <2026-02-02>', [
+      (start: 8, markup: '<2026-01-01>'),
+      (start: 25, markup: '<2026-02-02>'),
+    ]);
+    expectTimestamps('* TODO [#A] Talk <2026-10-08 Thu> :work:\n<2026-10-09>', [
+      (start: 17, markup: '<2026-10-08 Thu>'),
+      (start: 41, markup: '<2026-10-09>'),
+    ]);
+    expectTimestamps('* A\n[2026-10-08]', []);
+    expectTimestamps('* A\na < b > c', []);
+    expectTimestamps('* A\n<<target>>', []);
+    expectTimestamps('* Call :work:', []);
+    expectTimestamps('* A <2026-10-08>\n* B\n<2026-10-09>', [
+      (start: 4, markup: '<2026-10-08>'),
+    ]);
+  });
+}
+
+void expectTimestamps(String text, List<FoundTimestamp> timestamps) {
+  test('should find timestamps in ${text.replaceAll('\n', r'\n')}', () {
+    final found = readText(text, todoStates).first.timestamps;
+
+    expect(found, equals(timestamps));
+    for (final timestamp in found) {
+      expect(
+        text.substring(
+          timestamp.start,
+          timestamp.start + timestamp.markup.length,
+        ),
+        timestamp.markup,
+      );
+    }
   });
 }
 

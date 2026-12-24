@@ -1,6 +1,7 @@
 import 'dart:math';
 
 typedef Line = ({int start, String text});
+typedef FoundTimestamp = ({int start, String markup});
 
 class OrgHeading {
   final int level;
@@ -27,12 +28,14 @@ class OrgSection {
   final int start;
   final int end;
   final List<Line> lines;
+  final List<FoundTimestamp> timestamps;
 
   OrgSection({
     required this.heading,
     required this.start,
     required this.end,
     required this.lines,
+    required this.timestamps,
   });
 }
 
@@ -40,6 +43,9 @@ final _levelRegex = RegExp(r'^(\*+) +');
 final _tagsRegex = RegExp(r' (:(?:[A-Za-z0-9_@#%]+:)+)\s*$');
 final _priorityRegex = RegExp(r'\[#([A-Z]|[0-9]{1,2})\]');
 final _lineEndRegex = RegExp(r'\r?\n');
+
+const _activeTimestamp = r'<\d{4}-\d{2}-\d{2}(?: [^<>\n]*)?>';
+final _timestampRegex = RegExp('$_activeTimestamp(?:--$_activeTimestamp)?');
 
 List<OrgSection> readText(String text, List<String> todoStates) {
   final sections = <OrgSection>[];
@@ -52,7 +58,13 @@ List<OrgSection> readText(String text, List<String> todoStates) {
     final current = heading;
     if (current == null) return;
     sections.add(
-      OrgSection(heading: current, start: start, end: end, lines: lines),
+      OrgSection(
+        heading: current,
+        start: start,
+        end: end,
+        lines: lines,
+        timestamps: _findTimestamps(current, start, lines),
+      ),
     );
   }
 
@@ -70,6 +82,22 @@ List<OrgSection> readText(String text, List<String> todoStates) {
   finishSection(text.length);
 
   return sections;
+}
+
+List<FoundTimestamp> _findTimestamps(
+  OrgHeading heading,
+  int sectionStart,
+  List<Line> lines,
+) {
+  List<FoundTimestamp> findIn(String text, int textStart) => [
+    for (final match in _timestampRegex.allMatches(text))
+      (start: textStart + match.start, markup: match.group(0)!),
+  ];
+
+  return [
+    ...findIn(heading.title, sectionStart + heading.titleStart),
+    for (final line in lines) ...findIn(line.text, line.start),
+  ];
 }
 
 List<Line> splitLines(String body) {
