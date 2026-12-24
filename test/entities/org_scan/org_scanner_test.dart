@@ -17,9 +17,19 @@ void main() {
         '* TODO                 Call mom                ',
         'Call mom',
       );
-      expectTitle('* Call mom ', 'Call mom');
+      expectTitle('* Call mom :@phone: ', 'Call mom');
       expectTitle('* TODO', '');
       expectTitle('** ', '');
+      expectTitle('* :@phone:home:family:', '');
+      expectTitle('* TODO :work:', '');
+    });
+    group('expect correct tags', () {
+      expectTags('* TODO Call mom :@phone:', ['@phone']);
+      expectTags('* :@phone:home:family:', ['@phone', 'home', 'family']);
+      expectTags('* a:b:', []);
+      expectTags('* Call :work:           ', ['work']);
+      expectTags('* Meeting at 10:30:', []);
+      expectTags('* Call :my tag:', []);
     });
     test('should calculate correct levels', () {
       final markup = Stream.fromIterable(const [
@@ -62,5 +72,11 @@ void invalidHeadline(String markup) {
 void expectTitle(String line, String title) {
   test('should return correct title for $line', () {
     expect(parseSection(line, todoStates)?.title, equals(title));
+  });
+}
+
+void expectTags(String line, List<String> tags) {
+  test('should return correct tags for $line', () {
+    expect(parseSection(line, todoStates)?.tags, equals(tags));
   });
 }

@@ -1,12 +1,21 @@
+import 'dart:math';
+
 class OrgHeading {
   final int level;
   final String? keyword;
   final String title;
+  final List<String> tags;
 
-  OrgHeading({required this.level, required this.keyword, required this.title});
+  OrgHeading({
+    required this.level,
+    required this.keyword,
+    required this.title,
+    required this.tags,
+  });
 }
 
 final _levelRegex = RegExp(r'^(\*+) +');
+final _tagsRegex = RegExp(r' (:(?:[A-Za-z0-9_@#%]+:)+)\s*$');
 
 OrgHeading? parseSection(String line, List<String> todoStates) {
   final level = _levelRegex.matchAsPrefix(line);
@@ -22,8 +31,18 @@ OrgHeading? parseSection(String line, List<String> todoStates) {
     pos = end;
   }
 
+  List<String> tags = const [];
+  final tagsMatch = _tagsRegex.firstMatch(line);
+  final tagsString = tagsMatch?.group(1);
+  if (tagsString != null) {
+    tags = tagsString.split(':');
+    tags.removeAt(0);
+    tags.removeLast();
+  }
+
   final titleStart = _skipSpaces(line, pos);
-  var titleEnd = line.length;
+  var titleEnd = tagsMatch?.start ?? line.length;
+  titleEnd = max(titleEnd, titleStart);
   while (titleEnd > titleStart && line[titleEnd - 1] == ' ') {
     titleEnd--;
   }
@@ -33,6 +52,7 @@ OrgHeading? parseSection(String line, List<String> todoStates) {
     level: level.group(1)!.length,
     keyword: keyword,
     title: title,
+    tags: tags,
   );
 }
 
