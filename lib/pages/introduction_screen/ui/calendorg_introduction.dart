@@ -99,12 +99,8 @@ class _IntroductionPageState extends State<IntroductionPage> {
                   padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
                   child: SizedBox(
                     width: double.infinity,
-                    height: 56,
+                    height: 52,
                     child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        shape: const StadiumBorder(),
-                        textStyle: Theme.of(context).textTheme.titleMedium,
-                      ),
                       onPressed: !_canContinue(files)
                           ? null
                           : isLast
@@ -207,8 +203,8 @@ class _Progress extends StatelessWidget {
               height: 4,
               decoration: BoxDecoration(
                 color: s.index <= step.index
-                    ? colors.primary
-                    : colors.surfaceContainerHighest,
+                    ? colors.onSurface
+                    : colors.outlineVariant,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -300,43 +296,34 @@ class _SetupCard extends StatelessWidget {
     final subtitle = this.subtitle;
 
     return Material(
-      color: colors.surfaceContainerHigh,
+      color: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(8),
         side: BorderSide(
-          color: isSet ? colors.primary : Colors.transparent,
-          width: 1.5,
+          color: isSet ? colors.onSurface : colors.outline,
+          width: isSet ? 2 : 1,
         ),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
           child: Row(
-            spacing: 16,
+            spacing: 14,
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: isSet
-                      ? colors.primary
-                      : colors.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  isSet ? Icons.check_rounded : icon,
-                  size: 22,
-                  color: isSet ? colors.onPrimary : colors.onSurface,
-                ),
-              ),
+              Icon(isSet ? Icons.check : icon, color: colors.onSurface),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 2,
                   children: [
-                    Text(label, style: theme.textTheme.titleSmall),
+                    Text(
+                      label,
+                      style: theme.textTheme.titleMedium!.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     if (subtitle != null)
                       Text(
                         subtitle,
@@ -385,8 +372,11 @@ class _TagsSetup extends StatelessWidget {
             children: [
               for (final tagColor in tagColors)
                 Material(
-                  color: tagColor.color.withValues(alpha: 0.15),
-                  shape: const StadiumBorder(),
+                  color: Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    side: BorderSide(color: theme.colorScheme.outline),
+                  ),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: () => showDialog(
