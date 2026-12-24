@@ -55,17 +55,8 @@ class CalendarView extends StatelessWidget {
     const circle = BoxDecoration(shape: BoxShape.circle);
     final dayEvents = [...?occurrencesByDate[dateKey(selectedDate)]]
       ..sort(compareByTimeOfDay);
+    final addEvent = _AddEventRow(selectedDate);
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        tooltip: context.l10n.add_event,
-        onPressed: () => showDialog<void>(
-          context: context,
-          builder: (_) => NewSectionDialog(
-            timestamp: dateTimeToSimpleTimestamp(selectedDate, false, true),
-          ),
-        ),
-        child: const Icon(Icons.add),
-      ),
       body: Column(
         children: [
           _Header(focusedDay: focusedDay, format: calendarFormat),
@@ -151,21 +142,35 @@ class CalendarView extends StatelessWidget {
                       SliverFillRemaining(
                         hasScrollBody: false,
                         child: Center(
-                          child: Text(
-                            context.l10n.no_events,
-                            style: textTheme.bodyLarge!.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 8,
+                            children: [
+                              Text(
+                                context.l10n.no_events,
+                                style: textTheme.bodyLarge!.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                              addEvent,
+                            ],
                           ),
                         ),
                       )
                     else
                       SliverPadding(
-                        padding: const EdgeInsets.only(top: 6, bottom: 88),
+                        padding: const EdgeInsets.only(top: 6, bottom: 16),
                         sliver: SliverList.list(
                           children: [
                             for (final occurrence in dayEvents)
                               EventCard(occurrence, swipeToToggle: false),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 4),
+                                child: addEvent,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -178,6 +183,24 @@ class CalendarView extends StatelessWidget {
       ),
     );
   }
+}
+
+class _AddEventRow extends StatelessWidget {
+  final DateTime day;
+  const _AddEventRow(this.day);
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+    key: const Key('AddEventButton'),
+    onPressed: () => showDialog<void>(
+      context: context,
+      builder: (_) => NewSectionDialog(
+        timestamp: dateTimeToSimpleTimestamp(day, false, true),
+      ),
+    ),
+    icon: const Icon(Icons.add),
+    label: Text(context.l10n.add_event),
+  );
 }
 
 class _Header extends StatelessWidget {

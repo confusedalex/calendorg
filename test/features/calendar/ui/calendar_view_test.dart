@@ -224,15 +224,40 @@ void main() {
       expect(find.byType(EventCard), findsNothing);
     });
 
-    testWidgets('the action button opens the new section dialog', (
+    testWidgets('the add row on a day with events opens the dialog', (
       tester,
     ) async {
+      calendarCubit = CalendarCubit(DateTime(2025, 05, 05), orgFilesCubit);
+      await pumpWidgetToTester(tester);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 1)),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('AddEventButton')),
+        100,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('DayList')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.tap(find.byKey(const Key('AddEventButton')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NewSectionDialog), findsOneWidget);
+    });
+
+    testWidgets('the add row on an empty day opens the dialog', (tester) async {
       await pumpWidgetToTester(tester);
       await tester.pumpAndSettle();
 
       expect(find.byType(NewSectionDialog), findsNothing);
+      expect(find.byType(FloatingActionButton), findsNothing);
 
-      await tester.tap(find.byType(FloatingActionButton));
+      await tester.tap(find.byKey(const Key('AddEventButton')));
       await tester.pumpAndSettle();
 
       expect(find.byType(NewSectionDialog), findsOneWidget);
