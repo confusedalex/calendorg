@@ -35,6 +35,7 @@ TimeOfDay? _lastTime(OrgTimestamp timestamp) => switch (timestamp) {
 
 int compareByTimeOfDay(Occurrence a, Occurrence b) {
   int minutes(Occurrence o) {
+    if (o.isCarriedOver) return -2;
     final start = timesOn(o.timestamp, o.date).start;
     return start == null ? -1 : start.hour * 60 + start.minute;
   }

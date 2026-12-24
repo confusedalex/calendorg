@@ -137,6 +137,14 @@ class _Time extends StatelessWidget {
       fontFeatures: tabular,
     );
 
+    if (occurrence.isCarriedOver) {
+      return Text(
+        DateFormat.MMMd().format(occurrence.timestamp.startDateTime),
+        style: main.copyWith(color: muted, fontSize: small.fontSize),
+        maxLines: 1,
+      );
+    }
+
     final (:start, :end) = timesOn(occurrence.timestamp, occurrence.date);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,6 +177,7 @@ class _Details extends StatelessWidget {
     final entry = occurrence.entry;
     final date = occurrence.date;
     final kind = occurrence.kind;
+    final offset = occurrence.dayOffset;
     final shortDate = DateFormat.MMMd();
     final scheduled = entry.scheduled?.startDateTime;
     final deadline = entry.deadline?.startDateTime;
@@ -178,10 +187,13 @@ class _Details extends StatelessWidget {
         TextSpan(text: range),
       if (repeatLabel(l10n, occurrence.timestamp) case final repeat?)
         TextSpan(text: repeat),
-      if (kind == OccurrenceKind.scheduled) TextSpan(text: l10n.scheduled),
+      if (kind == OccurrenceKind.scheduled)
+        TextSpan(
+          text: offset > 0 ? l10n.scheduled_days_ago(offset) : l10n.scheduled,
+        ),
       if (kind == OccurrenceKind.deadline)
         TextSpan(
-          text: l10n.deadline,
+          text: offset > 0 ? l10n.days_overdue(offset) : l10n.deadline,
           style: TextStyle(color: colors.error, fontWeight: FontWeight.w600),
         ),
       if (kind == OccurrenceKind.timestamp &&

@@ -529,6 +529,18 @@ abstract class CalendorgLocalizations {
   /// **'due {date}'**
   String due_on(String date);
 
+  /// No description provided for @scheduled_days_ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{scheduled yesterday} other{scheduled {count} days ago}}'**
+  String scheduled_days_ago(int count);
+
+  /// No description provided for @days_overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day overdue} other{{count} days overdue}}'**
+  String days_overdue(int count);
+
   /// No description provided for @range_day.
   ///
   /// In en, this message translates to:

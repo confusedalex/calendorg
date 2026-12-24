@@ -118,6 +118,18 @@
       "date": { "type": "String" }
     }
   },
+  "scheduled_days_ago": "{count, plural, =1{scheduled yesterday} other{scheduled {count} days ago}}",
+  "@scheduled_days_ago": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "days_overdue": "{count, plural, =1{1 day overdue} other{{count} days overdue}}",
+  "@days_overdue": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "range_day": "day {day} of {total}",
   "@range_day": {
     "placeholders": {

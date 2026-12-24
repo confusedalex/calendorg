@@ -48,4 +48,56 @@ void main() {
       );
     });
   });
+
+  group('overdueOn', () {
+    final day = DateTime(2025, 5, 10);
+    const done = ['DONE'];
+
+    test('carries a past SCHEDULED and DEADLINE of an open task over', () {
+      final entries = parseEntries(
+        '* TODO Write report\n'
+        'SCHEDULED: <2025-05-08 Thu> DEADLINE: <2025-05-07 Wed>\n',
+      );
+
+      final overdue = overdueOn(entries, day, doneKeywords: done);
+
+      expect(overdue.map((o) => (o.kind, o.dayOffset, o.date)), [
+        (OccurrenceKind.scheduled, 2, day),
+        (OccurrenceKind.deadline, 3, day),
+      ]);
+    });
+
+    test('skips done tasks, future dates and today', () {
+      final entries = parseEntries(
+        '* DONE Finished\nSCHEDULED: <2025-05-01 Thu>\n'
+        '* TODO Today\nSCHEDULED: <2025-05-10 Sat>\n'
+        '* TODO Later\nDEADLINE: <2025-05-12 Mon>\n',
+      );
+
+      expect(overdueOn(entries, day, doneKeywords: done), isEmpty);
+    });
+
+    test('leaves habits to the habit logic', () {
+      final entries = parseEntries(habit('Run', '2025-05-01 Thu .+1d'));
+
+      expect(overdueOn(entries, day, doneKeywords: done), isEmpty);
+    });
+  });
+
+  group('agendaOccurrences', () {
+    test('shows an overdue repeating task once under today', () {
+      final entries = parseEntries(
+        '* TODO Water plants\nSCHEDULED: <2025-05-08 Thu +1d>\n',
+      );
+
+      final onToday = agendaOccurrences(
+        entries,
+        DateTime(2025, 5, 10, 15),
+        days: 3,
+        doneKeywords: const ['DONE'],
+      ).where((o) => o.date == DateTime(2025, 5, 10));
+
+      expect(onToday.map((o) => o.dayOffset), [2]);
+    });
+  });
 }

@@ -9,15 +9,20 @@ class Occurrence {
   final DateTime date;
   final OccurrenceKind kind;
   final OrgTimestamp timestamp;
+  final int dayOffset;
 
   Occurrence({
     required this.entry,
     required this.date,
     required this.kind,
     required this.timestamp,
+    this.dayOffset = 0,
   });
+
+  bool get isCarriedOver => dayOffset != 0;
 
   @override
   String toString() =>
-      'Occurrence(date: $date, kind: $kind, entry: ${entry.title})';
+      'Occurrence(date: $date, kind: $kind, entry: ${entry.title}'
+      '${isCarriedOver ? ', offset: $dayOffset' : ''})';
 }

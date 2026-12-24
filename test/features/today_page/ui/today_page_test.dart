@@ -110,6 +110,44 @@ void main() {
     expect(find.text('Nothing planned for the next 3 days'), findsOne);
   });
 
+  testWidgets('shows overdue tasks under today', (tester) async {
+    final now = DateTime.now();
+    final threeDaysAgo = orgDate(now.subtract(const Duration(days: 3)));
+    final yesterday = orgDate(now.subtract(const Duration(days: 1)));
+    final markup =
+        '* TODO Pay rent\nDEADLINE: <$threeDaysAgo>\n'
+        '* TODO Call mom\nSCHEDULED: <$yesterday>\n'
+        '* DONE Old task\nSCHEDULED: <$yesterday>\n';
+
+    await pumpTodayPage(
+      tester,
+      filesState(
+        directory: DirectoryInfo(
+          identifier: 'org',
+          persistable: true,
+          uri: 'org-uri',
+        ),
+        filePaths: {
+          FileInfo(
+            identifier: 'work',
+            persistable: true,
+            uri: 'work-uri',
+            fileName: 'work.org',
+          ),
+        },
+        entries: parseEntries(markup),
+      ),
+    );
+
+    expect(find.text('Today'), findsOne);
+    expect(find.textContaining('3 days overdue', findRichText: true), findsOne);
+    expect(
+      find.textContaining('scheduled yesterday', findRichText: true),
+      findsOne,
+    );
+    expect(find.textContaining('Old task', findRichText: true), findsNothing);
+  });
+
   testWidgets('shows due habits only under today', (tester) async {
     final now = DateTime.now();
     final yesterday = orgDate(now.subtract(const Duration(days: 1)));

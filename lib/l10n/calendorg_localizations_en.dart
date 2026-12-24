@@ -250,6 +250,28 @@ class CalendorgLocalizationsEn extends CalendorgLocalizations {
   }
 
   @override
+  String scheduled_days_ago(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'scheduled $count days ago',
+      one: 'scheduled yesterday',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String days_overdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days overdue',
+      one: '1 day overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String range_day(int day, int total) {
     return 'day $day of $total';
   }

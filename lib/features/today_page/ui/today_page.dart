@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/files/cubit/org_files_cubit.dart';
+import '../../../core/settings/settings_cubit.dart';
 import '../../../entities/occurrence/occurrence_getter.dart';
 import '../../../shared/ui/page_title.dart';
 import '../../../shared/ui/timestamp_format.dart';
@@ -25,13 +26,16 @@ class TodayPage extends StatelessWidget {
           (cubit.state.directory == null ||
               cubit.state.filePaths.isEmpty && cubit.state.inboxFile == null),
     );
-    final now = DateTime.now();
+    final doneKeywords = context.select(
+      (SettingsCubit cubit) => cubit.state.todoStates.done,
+    );
     const days = 3;
-    final endDate = now.add(const Duration(days: days));
-    final occurrences = [
-      ...dueHabitsOn(entries, now),
-      ...occurrencesInRange(entries, DateTimeRange(start: now, end: endDate)),
-    ]..sort((a, b) => a.date.compareTo(b.date));
+    final occurrences = agendaOccurrences(
+      entries,
+      DateTime.now(),
+      days: days,
+      doneKeywords: doneKeywords,
+    );
     final byDay = groupBy(occurrences, (o) => dateKey(o.date));
     final theme = Theme.of(context);
 
