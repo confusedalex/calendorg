@@ -52,11 +52,7 @@ class _TodoStateAddDialogState extends State<TodoStateAddDialog> {
             context.l10n,
             value,
             context.l10n.todo_state,
-            notIn: [
-              ...states.todoStates.todo,
-              ...states.todoStates.done,
-              ...states.ignored,
-            ],
+            notIn: states.all,
           ),
         ),
       ),

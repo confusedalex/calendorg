@@ -25,7 +25,6 @@ void showProblem(BuildContext context, OrgFilesProblem problem) =>
 extension OrgFilesProblemMessage on OrgFilesProblem {
   String message(CalendorgLocalizations l10n) => switch (this) {
     FileChangedOnDisk() => l10n.error_file_changed_on_disk,
-    EntryNotFound(:final title) => l10n.error_entry_not_found(title),
     FilesNotFound(:final names) => l10n.error_files_not_found(
       names.length,
       names.join(', '),

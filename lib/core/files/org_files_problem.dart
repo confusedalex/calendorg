@@ -10,11 +10,6 @@ final class FileChangedOnDisk extends OrgFilesProblem {
   final List<OrgEntry> entries;
 }
 
-final class EntryNotFound extends OrgFilesProblem {
-  const EntryNotFound(this.title);
-  final String title;
-}
-
 final class FilesNotFound extends OrgFilesProblem {
   const FilesNotFound(this.names);
   final List<String> names;

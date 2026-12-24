@@ -39,12 +39,6 @@
   "error_saving_section": "The change could not be saved.",
   "error_reading_file": "The file could not be read.",
   "error_file_not_in_org_folder": "This file is not in your org folder. Choose a file from the org folder, or change the org folder.",
-  "error_entry_not_found": "\"{title}\" is no longer in the file.",
-  "@error_entry_not_found": {
-    "placeholders": {
-      "title": { "type": "String" }
-    }
-  },
   "error_file_changed_on_disk": "File changed on disk. The app reloaded it. Please try the edit again.",
   "error_files_not_found": "{count, plural, =1{1 file not found: {names}} other{{count} files not found: {names}}}",
   "@error_files_not_found": {

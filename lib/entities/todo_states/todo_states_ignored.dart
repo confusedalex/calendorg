@@ -1,6 +1,5 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show immutable;
-import 'package:org_parser/org_parser.dart';
 
 import 'todo_states.dart';
 
@@ -9,8 +8,7 @@ class OrgTodoStatesWithIgnored {
   final List<String> todo;
   final List<String> done;
   final List<String> ignored;
-  OrgTodoStates get todoStates =>
-      OrgTodoStates(todo: [...todo, ...ignored], done: done);
+  List<String> get all => [...todo, ...done, ...ignored];
 
   String get cacheKey =>
       [todo, done, ignored].map((states) => states.join(',')).join('|');

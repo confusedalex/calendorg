@@ -22,7 +22,6 @@ dependencies:
   flutter_bloc: ^9.1.1
   bloc: ^9.0.0
   collection: ^1.19.0
-  petitparser: ^7.0.1
   flutter_localizations:
     sdk: flutter
   intl: any
@@ -43,6 +42,7 @@ dev_dependencies:
   shared_preferences_platform_interface: ^2.4.1
   mocktail: ^1.0.4
   dart_mappable_builder: ^4.8.0
+  petitparser: ^7.0.1
 
 
 

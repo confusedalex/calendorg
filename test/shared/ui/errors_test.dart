@@ -13,11 +13,4 @@ void main() {
       '2 files not found: a.org, b.org',
     );
   });
-
-  test('names the entry by its title', () {
-    expect(
-      const EntryNotFound('Exam').message(l10n),
-      '"Exam" is no longer in the file.',
-    );
-  });
 }

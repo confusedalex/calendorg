@@ -216,11 +216,7 @@ class OrgFilesRepository {
         text,
         filePath: fileName,
         fileHash: orgTextHash(text),
-        keywords: [
-          ...todoStates.todo,
-          ...todoStates.done,
-          ...todoStates.ignored,
-        ],
+        keywords: todoStates.all,
         ignored: ignored,
       );
 

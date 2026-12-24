@@ -241,12 +241,6 @@ abstract class CalendorgLocalizations {
   /// **'This file is not in your org folder. Choose a file from the org folder, or change the org folder.'**
   String get error_file_not_in_org_folder;
 
-  /// No description provided for @error_entry_not_found.
-  ///
-  /// In en, this message translates to:
-  /// **'\"{title}\" is no longer in the file.'**
-  String error_entry_not_found(String title);
-
   /// No description provided for @error_file_changed_on_disk.
   ///
   /// In en, this message translates to:

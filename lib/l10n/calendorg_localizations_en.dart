@@ -86,11 +86,6 @@ class CalendorgLocalizationsEn extends CalendorgLocalizations {
       'This file is not in your org folder. Choose a file from the org folder, or change the org folder.';
 
   @override
-  String error_entry_not_found(String title) {
-    return '\"$title\" is no longer in the file.';
-  }
-
-  @override
   String get error_file_changed_on_disk =>
       'File changed on disk. The app reloaded it. Please try the edit again.';
 

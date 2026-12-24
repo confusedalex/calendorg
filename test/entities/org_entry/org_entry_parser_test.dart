@@ -130,7 +130,6 @@ CLOSED: [2026-01-03 Sat 18:00]
       expect(parseEntries(markup).single.scheduled, isNull);
       expect(referenceEntries(markup).single[4], '<2026-01-01>');
     });
-
   });
   Map<String, List<String>> tagsByTitle(String markup, {Set<String>? ignored}) {
     final entries = parseEntries(markup, ignored: ignored ?? {});
