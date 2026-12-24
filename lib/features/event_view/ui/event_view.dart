@@ -127,6 +127,7 @@ class _StatePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final keywords = <String?>[
       null,
       ...todoStates.todo,
@@ -151,6 +152,13 @@ class _StatePicker extends StatelessWidget {
                 label: Text(keyword ?? context.l10n.todo_state_none),
                 selected: keyword == selected,
                 showCheckmark: false,
+                selectedColor: colors.onSurface,
+                labelStyle: TextStyle(
+                  color: keyword == selected
+                      ? colors.surface
+                      : colors.onSurface,
+                  fontWeight: FontWeight.w600,
+                ),
                 onSelected: (_) => onSelected(keyword),
               ),
           ],
