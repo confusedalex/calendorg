@@ -13,7 +13,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:org_parser/org_parser.dart';
 
 import '../../../helpers/preferences.dart';
 
@@ -31,8 +30,7 @@ void main() {
 ** School :school:
 <2025-05-27>
 ''';
-  final document = OrgDocument.parse(markup);
-  final entry = parseEntries(document).first;
+  final entry = parseEntries(markup).first;
   final occurrence = occurrencesFor(
     entry,
     DateTimeRange(start: DateTime(2025, 5), end: DateTime(2025, 5, 30)),

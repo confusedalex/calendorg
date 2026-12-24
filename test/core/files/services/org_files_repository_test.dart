@@ -2,12 +2,11 @@ import 'dart:io';
 
 import 'package:calendorg/core/files/services/org_file_persistence_service.dart';
 import 'package:calendorg/core/files/services/org_files_repository.dart';
-import 'package:calendorg/core/files/services/org_parser_service.dart';
+import 'package:calendorg/entities/todo_states/todo_states_ignored.dart';
 import 'package:calendorg/shared/org_text_hash.dart';
 import 'package:file_picker_writable/file_picker_writable.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:org_parser/org_parser.dart';
 
 import '../../../helpers/entries.dart';
 
@@ -15,8 +14,6 @@ class MockFilePickerWritable extends Mock implements FilePickerWritable {}
 
 class MockOrgFilePersistenceService extends Mock
     implements OrgFilePersistenceService {}
-
-class MockOrgParserService extends Mock implements OrgParserService {}
 
 void main() {
   const markup = '* Exam\n<2026-05-01>\n';
@@ -33,20 +30,19 @@ void main() {
   );
 
   late MockFilePickerWritable filePicker;
-  late MockOrgParserService parserService;
   late OrgFilesRepository repository;
+  var source = markup;
 
   setUpAll(() {
     registerFallbackValue((FileInfo _, File _) => Future.value(''));
   });
 
   setUp(() {
+    source = markup;
     filePicker = MockFilePickerWritable();
-    parserService = MockOrgParserService();
     repository = OrgFilesRepository(
       filePicker: filePicker,
       persistence: MockOrgFilePersistenceService(),
-      parserService: parserService,
     );
 
     when(
@@ -60,18 +56,12 @@ void main() {
         identifier: fileInfo.identifier,
         reader: any(named: 'reader'),
       ),
-    ).thenAnswer((_) async => markup);
-    when(
-      () => parserService.parseContentInBackground(markup),
-    ).thenAnswer((_) async => OrgDocument.parse(markup));
+    ).thenAnswer((_) async => source);
   });
 
   group('parseEntriesForFiles', () {
     test('reuses the cached entries when the file hash matches', () async {
-      final cached = parseEntries(
-        OrgDocument.parse(markup),
-        fileHash: orgTextHash(markup),
-      );
+      final cached = parseEntries(markup, fileHash: orgTextHash(markup));
 
       final entries = await repository.parseEntriesForFiles(
         dirInfo,
@@ -81,11 +71,10 @@ void main() {
       );
 
       expect(identical(entries.first, cached.first), isTrue);
-      verifyNever(() => parserService.parseContentInBackground(any()));
     });
 
     test('parses the file when the cached hash is stale', () async {
-      final cached = parseEntries(OrgDocument.parse(markup), fileHash: 'stale');
+      final cached = parseEntries(markup, fileHash: 'stale');
 
       final entries = await repository.parseEntriesForFiles(
         dirInfo,
@@ -96,7 +85,6 @@ void main() {
 
       expect(identical(entries.first, cached.first), isFalse);
       expect(entries.first.fileHash, orgTextHash(markup));
-      verify(() => parserService.parseContentInBackground(markup)).called(1);
     });
 
     test('parses the file when nothing is cached', () async {
@@ -105,7 +93,24 @@ void main() {
       ], []);
 
       expect(entries.single.title, 'Exam');
-      verify(() => parserService.parseContentInBackground(markup)).called(1);
+      expect(entries.single.filePath, 'test.org');
+    });
+
+    test('recognizes the current todo states', () async {
+      source = '* NEXT Call\n* SOMEDAY Read\n<2026-05-01>\n';
+      repository.todoStates = const OrgTodoStatesWithIgnored(
+        todo: ['NEXT'],
+        done: ['DONE'],
+        ignored: ['SOMEDAY'],
+      );
+
+      final entries = await repository.parseEntriesForFiles(
+        dirInfo,
+        [fileInfo],
+        ['SOMEDAY'],
+      );
+
+      expect(entries.map((e) => (e.todoKeyword, e.title)), [('NEXT', 'Call')]);
     });
 
     test('returns nothing when the directory is unknown', () async {

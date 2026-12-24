@@ -13,7 +13,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
-import 'package:org_parser/org_parser.dart';
 import 'package:table_calendar/src/widgets/format_button.dart';
 import 'package:table_calendar/table_calendar.dart';
 
@@ -41,14 +40,13 @@ void main() {
 <2025-05-28> <2025-05-15>
 ''';
 
-    final document = OrgDocument.parse(markup);
     const schoolTagColor = TagColor('school', Colors.orange);
     const homeTagColor = TagColor('@home', Colors.lightGreen);
     const workTagColor = TagColor('@work', Colors.yellow);
     late OrgFilesCubit orgFilesCubit;
     late CalendarCubit calendarCubit;
 
-    orgFilesCubit = MockOrgFilesBloc(document);
+    orgFilesCubit = MockOrgFilesBloc(markup);
 
     setUp(() {
       calendarCubit = CalendarCubit(DateTime(2025, 05, 17), orgFilesCubit);
@@ -202,9 +200,9 @@ void main() {
 
 class MockOrgFilesBloc extends Mock implements OrgFilesCubit {
   final fileInfo = MockFileInfo();
-  final OrgDocument document;
+  final String markup;
 
-  MockOrgFilesBloc(this.document);
+  MockOrgFilesBloc(this.markup);
 
   @override
   OrgFilesState get state => OrgFilesState(
@@ -216,7 +214,7 @@ class MockOrgFilesBloc extends Mock implements OrgFilesCubit {
       done: ['DONE'],
       ignored: [],
     ),
-    entries: parseEntries(document),
+    entries: parseEntries(markup),
   );
 
   @override

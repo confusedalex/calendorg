@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:calendorg/core/files/org_files_problem.dart';
 import 'package:calendorg/core/files/services/org_file_persistence_service.dart';
 import 'package:calendorg/core/files/services/org_files_repository.dart';
-import 'package:calendorg/core/files/services/org_parser_service.dart';
 import 'package:calendorg/entities/org_entry/entry_edit.dart';
 import 'package:calendorg/entities/org_entry/org_entry.dart';
 import 'package:calendorg/features/date_picker/model/date_picker_cubit.dart';
@@ -21,8 +20,6 @@ class MockFilePickerWritable extends Mock implements FilePickerWritable {}
 
 class MockOrgFilePersistenceService extends Mock
     implements OrgFilePersistenceService {}
-
-class MockOrgParserService extends Mock implements OrgParserService {}
 
 const markup = '''
 #+TITLE: Round trip
@@ -94,11 +91,9 @@ void main() {
     source = markup;
     tempDir = Directory.systemTemp.createTempSync('calendorg_round_trip');
     filePicker = MockFilePickerWritable();
-    final parserService = MockOrgParserService();
     repository = OrgFilesRepository(
       filePicker: filePicker,
       persistence: MockOrgFilePersistenceService(),
-      parserService: parserService,
     );
 
     when(
@@ -113,9 +108,6 @@ void main() {
         reader: any(named: 'reader'),
       ),
     ).thenAnswer((_) async => source);
-    when(
-      () => parserService.parseContentInBackground(any()),
-    ).thenAnswer((i) async => OrgDocument.parse(i.positionalArguments.first));
     when(
       () => filePicker.writeFile(
         identifier: fileInfo.identifier,
@@ -133,10 +125,6 @@ void main() {
 
   tearDown(() => tempDir.deleteSync(recursive: true));
 
-  test('parsing and printing a file without edits keeps every byte', () {
-    expect(OrgDocument.parse(markup).toMarkup(), markup);
-  });
-
   Future<String?> applyEdit(
     String title,
     EntryEdit Function(OrgEntry entry) buildEdit, {
@@ -144,7 +132,7 @@ void main() {
   }) async {
     source = from;
     final entry = parseEntries(
-      OrgDocument.parse(from),
+      from,
       fileHash: orgTextHash(from),
     ).firstWhere((e) => e.title == title);
 
@@ -365,10 +353,7 @@ void main() {
 
   test('a second edit finds the entry after a title edit', () async {
     source = '* Dentist\n<2026-10-05 Mon>\n';
-    final entry = parseEntries(
-      OrgDocument.parse(source),
-      fileHash: orgTextHash(source),
-    ).single;
+    final entry = parseEntries(source, fileHash: orgTextHash(source)).single;
 
     final afterEdit = await repository.applyEdit(
       dirInfo,
@@ -398,7 +383,7 @@ void main() {
     Future<List<OrgEntry>?> applyStaleEdit() {
       source = onDisk;
       final stale = parseEntries(
-        OrgDocument.parse(markup),
+        markup,
         fileHash: orgTextHash(markup),
       ).firstWhere((e) => e.title == 'Exam');
 

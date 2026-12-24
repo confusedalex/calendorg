@@ -18,7 +18,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:org_parser/org_parser.dart';
 
 import 'helpers/preferences.dart';
 
@@ -115,11 +114,6 @@ class _FakeOrgFilesCubit extends OrgFilesCubit {
 }
 
 OrgFilesState _filesState() {
-  final document =
-      OrgParserDefinition(
-            todoStates: [_todoStates.todoStates],
-          ).build().parse(_orgFile()).value
-          as OrgDocument;
   return OrgFilesState(
     directory: DirectoryInfo(
       identifier: 'org',
@@ -137,7 +131,12 @@ OrgFilesState _filesState() {
       ),
     },
     todoStates: _todoStates,
-    entries: parseEntriesFromDocument('life.org', 'hash', document, {}),
+    entries: parseEntries(
+      _orgFile(),
+      filePath: 'life.org',
+      fileHash: 'hash',
+      keywords: [..._todoStates.todo, ..._todoStates.done],
+    ),
   );
 }
 

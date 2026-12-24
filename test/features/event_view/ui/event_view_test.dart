@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:org_parser/org_parser.dart';
 
 import '../../../helpers/entries.dart';
 
@@ -21,8 +20,7 @@ void main() {
 <2025-05-08 11:00-13:00>
 <2025-05-01>--<2025-05-03>
 ''';
-  final document = OrgDocument.parse(markup);
-  final entry = parseEntries(document).first;
+  final entry = parseEntries(markup).first;
   late MockOrgFilesCubit orgFilesCubit;
 
   setUpAll(() {

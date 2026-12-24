@@ -5,7 +5,6 @@ import 'package:calendorg/shared/config/preferences_service.dart';
 import 'package:file_picker_writable/file_picker_writable.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:org_parser/org_parser.dart';
 
 import '../../../helpers/preferences.dart';
 
@@ -67,8 +66,7 @@ void main() {
 * TODO Install Emacs
 * Org-Mode Meetup @org
 <2026-05-01>''';
-        final document = OrgDocument.parse(raw);
-        final entries = parseEntries(document, ignored: {'OTHER'});
+        final entries = parseEntries(raw, ignored: {'OTHER'});
 
         await service.saveEntriesCache(entries, 'TODO|DONE|');
 
@@ -84,7 +82,7 @@ void main() {
     });
     group('loadCachedOrgEntries()', () {
       test('should return the entries when the cache key matches', () async {
-        final entries = parseEntries(OrgDocument.parse('* Exam\n<2026-05-01>'));
+        final entries = parseEntries('* Exam\n<2026-05-01>');
         await service.saveEntriesCache(entries, 'TODO|DONE|');
 
         final cached = await service.loadCachedOrgEntries('TODO|DONE|');
@@ -95,7 +93,7 @@ void main() {
         );
       });
       test('should return null when the cache key differs', () async {
-        final entries = parseEntries(OrgDocument.parse('* Exam\n<2026-05-01>'));
+        final entries = parseEntries('* Exam\n<2026-05-01>');
         await service.saveEntriesCache(entries, 'TODO|DONE|');
 
         expect(await service.loadCachedOrgEntries('TODO|DONE|LATER'), isNull);

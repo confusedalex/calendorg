@@ -9,7 +9,6 @@ import 'package:calendorg/entities/todo_states/todo_states_ignored.dart';
 import 'package:file_picker_writable/file_picker_writable.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:org_parser/org_parser.dart';
 
 import '../../../helpers/entries.dart';
 import '../services/org_file_persistence_service_test.dart';
@@ -183,9 +182,7 @@ void main() {
       });
     });
     group('applyEdit()', () {
-      final entry = parseEntries(
-        OrgDocument.parse('* Exam\n<2026-05-01>\n'),
-      ).single;
+      final entry = parseEntries('* Exam\n<2026-05-01>\n').single;
       final fileInfo = FileInfo(
         identifier: 'test-identifier',
         persistable: false,
@@ -256,7 +253,7 @@ void main() {
         final repository = MockOrgFilesRepository();
         final cubit = await cubitWithFile(repository);
         final onDisk = parseEntries(
-          OrgDocument.parse('* Exam\n<2026-05-01>\n* Added\n<2026-05-02>\n'),
+          '* Exam\n<2026-05-01>\n* Added\n<2026-05-02>\n',
           fileHash: 'disk-hash',
         );
         when(
@@ -273,11 +270,9 @@ void main() {
       });
     });
     group('reload()', () {
-      final oldEntry = parseEntries(
-        OrgDocument.parse('* Exam\n<2026-05-01>\n'),
-      ).single;
+      final oldEntry = parseEntries('* Exam\n<2026-05-01>\n').single;
       final newEntry = parseEntries(
-        OrgDocument.parse('* Exam\n<2026-05-02>\n'),
+        '* Exam\n<2026-05-02>\n',
         fileHash: 'new-hash',
       ).single;
       const todoStates = OrgTodoStatesWithIgnored(

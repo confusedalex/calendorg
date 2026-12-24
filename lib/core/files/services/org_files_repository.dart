@@ -2,34 +2,28 @@ import 'dart:io';
 
 import 'package:file_picker_writable/file_picker_writable.dart';
 import 'package:logging/logging.dart';
-import 'package:org_parser/org_parser.dart';
 
 import '../../../entities/org_entry/entry_edit.dart';
 import '../../../entities/org_entry/org_entry.dart';
-import '../../../entities/org_entry/org_entry_locator.dart';
 import '../../../entities/org_entry/org_entry_parser.dart';
 import '../../../entities/todo_states/todo_states_ignored.dart';
 import '../../../shared/org_text_hash.dart';
 import '../org_files_problem.dart';
 import 'org_file_persistence_service.dart';
-import 'org_parser_service.dart';
 
 final _log = Logger('OrgFilesRepository');
-
-typedef _ParsedFile = ({OrgDocument document, String hash});
 
 class OrgFilesRepository {
   final FilePickerWritable _filePicker;
   final OrgFilePersistenceService _persistence;
-  final OrgParserService _parserService;
+  OrgTodoStatesWithIgnored todoStates;
 
   OrgFilesRepository({
     required FilePickerWritable filePicker,
     required OrgFilePersistenceService persistence,
-    required OrgParserService parserService,
+    this.todoStates = OrgTodoStatesWithIgnored.defaults,
   }) : _filePicker = filePicker,
-       _persistence = persistence,
-       _parserService = parserService;
+       _persistence = persistence;
 
   Future<List<OrgEntry>?> loadCachedEntries(
     OrgTodoStatesWithIgnored todoStates,
@@ -85,13 +79,7 @@ class OrgFilesRepository {
             return reusable;
           }
 
-          final parsed = await _parseText(text);
-          return parseEntriesFromDocument(
-            fileName,
-            parsed.hash,
-            parsed.document,
-            ignored,
-          );
+          return _parse(fileName, text, ignored);
         } on Exception catch (e, stack) {
           _log.warning('Error loading file $fileName', e, stack);
           return const <OrgEntry>[];
@@ -169,11 +157,6 @@ class OrgFilesRepository {
     return _persistence.saveEntriesCache(entries, todoStates.cacheKey);
   }
 
-  OrgTodoStatesWithIgnored get todoStates => _parserService.todoStates;
-
-  set todoStates(OrgTodoStatesWithIgnored states) =>
-      _parserService.todoStates = states;
-
   Future<List<OrgEntry>?> appendToInboxFile(
     DirectoryInfo dirInfo,
     FileInfo inboxFile,
@@ -186,14 +169,8 @@ class OrgFilesRepository {
     final oldText = await readText(inboxFile.identifier);
     final newText = '$oldText\n$markup';
     await _writeText(inboxFile.identifier, newText);
-    final parsed = await _parseText(newText);
 
-    return parseEntriesFromDocument(
-      fileName,
-      parsed.hash,
-      parsed.document,
-      ignoredTodoStates.toSet(),
-    );
+    return _parse(fileName, newText, ignoredTodoStates.toSet());
   }
 
   Future<List<OrgEntry>?> applyEdit(
@@ -207,45 +184,19 @@ class OrgFilesRepository {
     if (fileName == null) return null;
 
     final resolved = await _resolveFileInfo(dirInfo, fileName);
-    final parsed = await _parseText(await readText(resolved.identifier));
+    final text = await readText(resolved.identifier);
     final ignored = ignoredTodoStates.toSet();
 
-    if (entry.fileHash != parsed.hash) {
+    if (entry.fileHash != orgTextHash(text)) {
       _log.info('File changed on disk, reloading $fileName');
-      throw FileChangedOnDisk(
-        parseEntriesFromDocument(
-          fileName,
-          parsed.hash,
-          parsed.document,
-          ignored,
-        ),
-      );
+      throw FileChangedOnDisk(_parse(fileName, text, ignored));
     }
 
-    final section = locateSection(parsed.document, entry.locator);
-    if (section == null) throw EntryNotFound(entry.title);
-
-    final replacements = replacementsFor(section, entry, edit);
-    if (replacements.isEmpty) return null;
-
-    final newDocument =
-        replacements
-                .fold<OrgZipper>(
-                  parsed.document.edit(),
-                  (builder, nodes) => builder.find(nodes.$1)!.replace(nodes.$2),
-                )
-                .commit()
-            as OrgDocument;
-    final newText = newDocument.toMarkup();
+    final newText = applyEntryEdit(text, entry, edit);
+    if (newText == null) return null;
     await _writeText(resolved.identifier, newText);
 
-    final written = await _parseText(newText);
-    return parseEntriesFromDocument(
-      entry.filePath,
-      written.hash,
-      written.document,
-      ignored,
-    );
+    return _parse(entry.filePath, newText, ignored);
   }
 
   Future<FileInfo> _resolveFileInfo(
@@ -260,10 +211,18 @@ class OrgFilesRepository {
     return entity;
   }
 
-  Future<_ParsedFile> _parseText(String content) async => (
-    document: await _parserService.parseContentInBackground(content),
-    hash: orgTextHash(content),
-  );
+  List<OrgEntry> _parse(String fileName, String text, Set<String> ignored) =>
+      parseEntries(
+        text,
+        filePath: fileName,
+        fileHash: orgTextHash(text),
+        keywords: [
+          ...todoStates.todo,
+          ...todoStates.done,
+          ...todoStates.ignored,
+        ],
+        ignored: ignored,
+      );
 
   Future<void> _writeText(String identifier, String text) =>
       _filePicker.writeFile(

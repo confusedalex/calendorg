@@ -8,7 +8,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'core/files/cubit/org_files_cubit.dart';
 import 'core/files/services/org_file_persistence_service.dart';
 import 'core/files/services/org_files_repository.dart';
-import 'core/files/services/org_parser_service.dart';
 import 'core/logging.dart';
 import 'core/settings/app_settings.dart';
 import 'core/settings/settings_cubit.dart';
@@ -32,14 +31,11 @@ void main() async {
   final preferences = PreferencesService();
   final settingsCubit = await SettingsCubit.load(preferences);
   final showSetup = await preferences.getBool(PrefKeys.showSetup) ?? true;
-  final parserService = await OrgParserService.spawn(
-    settingsCubit.state.todoStates,
-  );
   final filePicker = FilePickerWritable();
   final repository = OrgFilesRepository(
     filePicker: filePicker,
     persistence: OrgFilePersistenceService(preferences, filePicker),
-    parserService: parserService,
+    todoStates: settingsCubit.state.todoStates,
   );
 
   runApp(

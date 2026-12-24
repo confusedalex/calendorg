@@ -7,7 +7,7 @@ import 'package:org_parser/org_parser.dart';
 
 import '../../helpers/entries.dart';
 
-OrgEntry _entry(String markup) => parseEntries(OrgDocument.parse(markup)).first;
+OrgEntry _entry(String markup) => parseEntries(markup).first;
 
 List<DateTime> _dates(OrgEntry entry, DateTime start, DateTime end) =>
     occurrencesFor(

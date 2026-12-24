@@ -4,8 +4,6 @@ import 'package:file_picker_writable/file_picker_writable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
-import 'package:org_parser/org_parser.dart';
-import 'package:petitparser/petitparser.dart';
 
 import 'helpers/entries.dart';
 
@@ -40,8 +38,7 @@ CLOSED: [2026-04-24 Fri 11:25]
   Waiting on answer
 :END:
 ''';
-  final document = OrgDocument.parse(markup);
-  final entries = parseEntries(document);
+  final entries = parseEntries(markup);
   final meetupEntry = entries.first;
 
   group('Util', () {
@@ -59,8 +56,7 @@ CLOSED: [2026-04-24 Fri 11:25]
 ** TODO install emacs
 DEADLINE: <2025-05-04>
 ''';
-      final document = OrgDocument.parse(markup);
-      final events = parseEntries(document);
+      final events = parseEntries(markup);
 
       expect(events.first.deadline, isNotNull);
     });
@@ -254,14 +250,7 @@ DEADLINE: <2025-05-04>
 * OTHER install emacs
 <2025-01-02>
 ''';
-
-        final Parser parser = OrgParserDefinition(
-          todoStates: [
-            OrgTodoStates(todo: ['TODO', 'OTHER'], done: ['DONE']),
-          ],
-        ).build();
-        final document = parser.parse(markup).value as OrgDocument;
-        final events = parseEntries(document, ignored: {'OTHER'});
+        final events = parseEntries(markup, ignored: {'OTHER'});
 
         expect(events.length, equals(1));
       });
@@ -278,14 +267,7 @@ DEADLINE: <2025-05-04>
 *** TODO nested nested todo
 <2025-01-05>
 ''';
-
-        final Parser parser = OrgParserDefinition(
-          todoStates: [
-            OrgTodoStates(todo: ['TODO', 'OTHER'], done: ['DONE']),
-          ],
-        ).build();
-        final document = parser.parse(markup).value as OrgDocument;
-        final events = parseEntries(document, ignored: {'OTHER'});
+        final events = parseEntries(markup, ignored: {'OTHER'});
 
         expect(events.length, equals(3));
       });

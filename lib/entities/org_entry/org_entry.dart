@@ -2,22 +2,21 @@ import 'package:dart_mappable/dart_mappable.dart';
 import 'package:org_parser/org_parser.dart';
 
 import '../timestamp.dart';
-import 'org_entry_locator.dart';
 
 part 'org_entry.mapper.dart';
 
 @MappableClass(includeCustomMappers: [OrgTimestampMapper()])
 class OrgEntry with OrgEntryMappable {
-  final OrgEntryLocator locator;
   final String filePath;
   final String fileHash;
   final String? todoKeyword;
-  final bool containsTimestampInHeadline;
   final String title;
   final List<String> tags;
   final List<OrgTimestamp> timestamps;
   final OrgTimestamp? scheduled;
   final OrgTimestamp? deadline;
+  final OrgTextRange titleRange;
+  final List<OrgTextRange> timestampRanges;
 
   List<OrgTimestamp> get unifiedTimestamps => [
     ...timestamps,
@@ -26,15 +25,27 @@ class OrgEntry with OrgEntryMappable {
   ];
 
   OrgEntry({
-    required this.locator,
+    required this.filePath,
+    required this.fileHash,
     required this.todoKeyword,
-    required this.containsTimestampInHeadline,
     required this.title,
     required this.tags,
     required this.timestamps,
     this.scheduled,
     this.deadline,
-    required this.filePath,
-    required this.fileHash,
+    required this.titleRange,
+    required this.timestampRanges,
   });
+}
+
+@MappableClass()
+class OrgTextRange with OrgTextRangeMappable {
+  final int start;
+  final int end;
+
+  const OrgTextRange(this.start, this.end);
+
+  bool contains(OrgTextRange other) => start <= other.start && other.end <= end;
+
+  String of(String text) => text.substring(start, end);
 }
