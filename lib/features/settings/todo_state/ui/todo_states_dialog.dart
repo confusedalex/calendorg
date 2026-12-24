@@ -20,7 +20,6 @@ class TodoStatesDialog extends StatelessWidget {
           final colors = Theme.of(context).colorScheme;
           return DialogShell(
             title: context.l10n.todo_states,
-            titleIcon: Icons.checklist,
             content: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -29,19 +28,19 @@ class TodoStatesDialog extends StatelessWidget {
                   _StatusSection(
                     status: TodoStatus.todo,
                     label: context.l10n.todo_status_todo,
-                    color: colors.error,
+                    color: colors.primary,
                     states: state.todo,
                   ),
                   _StatusSection(
                     status: TodoStatus.done,
                     label: context.l10n.todo_status_done,
-                    color: Colors.green.shade600,
+                    color: colors.onSurfaceVariant,
                     states: state.done,
                   ),
                   _StatusSection(
                     status: TodoStatus.ignored,
                     label: context.l10n.todo_status_ignored,
-                    color: colors.onSurfaceVariant,
+                    color: colors.outline,
                     states: state.ignored,
                   ),
                 ],
@@ -78,17 +77,7 @@ class _StatusSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: [
-        Row(
-          spacing: 8,
-          children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-            DialogSectionLabel(label.toUpperCase()),
-          ],
-        ),
+        DialogSectionLabel(label),
         Wrap(
           spacing: 8,
           runSpacing: 8,

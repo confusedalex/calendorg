@@ -25,7 +25,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  flex_color_scheme: ^8.4.0
   pretty_diff_text: ^2.1.0
   dart_mappable: ^4.8.0
   crypto: ^3.0.7

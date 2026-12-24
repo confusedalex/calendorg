@@ -18,7 +18,6 @@ class ThemeDialog extends StatelessWidget {
               context.read<SettingsCubit>().setThemeMode(theme!);
           return DialogShell(
             title: context.l10n.choose_theme,
-            titleIcon: Icons.brightness_6_outlined,
             showClose: true,
             content: RadioGroup(
               groupValue: state,

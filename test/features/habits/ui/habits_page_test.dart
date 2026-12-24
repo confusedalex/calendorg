@@ -103,7 +103,8 @@ void main() {
   testWidgets('shows the schedule and a 28 day graph', (tester) async {
     await pumpPage(tester, habits);
 
-    expect(find.text('<2026-12-26 Sat .+2d/4d>'), findsOne);
+    expect(find.text('Sat, Dec 26  ·  every 2 to 4 days'), findsOne);
+    expect(find.text('Sun, Dec 20  ·  daily'), findsOne);
     expect(
       find.byWidgetPredicate(
         (widget) =>

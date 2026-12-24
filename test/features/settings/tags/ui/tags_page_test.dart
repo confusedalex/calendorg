@@ -41,28 +41,37 @@ void main() {
       await pumpWidgetToTester(tester, cubit);
       await tester.pumpAndSettle();
 
-      expect(find.byType(FloatingActionButton), findsOneWidget);
-
-      await tester.tap(find.byType(FloatingActionButton));
+      await tester.tap(find.byKey(const Key('AddTagButton')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'test tag');
-
-      final Offset center = tester.getCenter(find.byType(ColorWheelPicker));
-      await tester.timedDragFrom(
-        center,
-        const Offset(50, 20),
-        const Duration(milliseconds: 100),
-      );
-      await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const Key('newtag_savebutton')));
       await tester.pumpAndSettle();
 
       expect(
         cubit.state.tagColors,
-        containsOnce(const TagColor('test tag', Color(0xff043052))),
+        containsOnce(TagColor('test tag', tagPalette.first)),
       );
       expect(cubit.state.tagColors, containsOnce(schoolTagColor));
+    });
+
+    testWidgets('a new tag starts with the first unused palette color', (
+      tester,
+    ) async {
+      await cubit.addTagColor(TagColor('blue', tagPalette[0]));
+      await pumpWidgetToTester(tester, cubit);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('AddTagButton')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'test tag');
+      await tester.tap(find.byKey(const Key('newtag_savebutton')));
+      await tester.pumpAndSettle();
+
+      expect(
+        cubit.state.tagColors,
+        containsOnce(TagColor('test tag', tagPalette[1])),
+      );
     });
 
     testWidgets('deleting tag works', (tester) async {

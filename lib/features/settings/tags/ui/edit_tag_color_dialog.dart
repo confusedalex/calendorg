@@ -1,4 +1,3 @@
-import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -6,6 +5,7 @@ import '../../../../core/settings/settings_cubit.dart';
 import '../../../../core/tag_colors/tag_color.dart';
 import '../../../../shared/ui/editor_dialog_shell.dart';
 import '../../../../util.dart';
+import 'tag_color_picker.dart';
 
 class EditTagColorDialog extends StatefulWidget {
   final TagColor tagColor;
@@ -23,17 +23,10 @@ class _EditTagColorDialogState extends State<EditTagColorDialog> {
     final cubit = context.read<SettingsCubit>();
     return DialogShell(
       title: context.l10n.edit_tag(widget.tagColor.tag),
-      titleIcon: Icons.palette_outlined,
       content: SingleChildScrollView(
-        child: ColorPicker(
+        child: TagColorPicker(
           color: selectedColor,
-          padding: EdgeInsets.zero,
-          onColorChanged: (color) => setState(() => selectedColor = color),
-          pickersEnabled: const <ColorPickerType, bool>{
-            ColorPickerType.primary: false,
-            ColorPickerType.accent: false,
-            ColorPickerType.wheel: true,
-          },
+          onChanged: (color) => setState(() => selectedColor = color),
         ),
       ),
       actions: [

@@ -499,6 +499,108 @@ abstract class CalendorgLocalizations {
   /// **'Log copied to the clipboard'**
   String get log_copied;
 
+  /// No description provided for @all_day.
+  ///
+  /// In en, this message translates to:
+  /// **'all day'**
+  String get all_day;
+
+  /// No description provided for @scheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'scheduled'**
+  String get scheduled;
+
+  /// No description provided for @deadline.
+  ///
+  /// In en, this message translates to:
+  /// **'deadline'**
+  String get deadline;
+
+  /// No description provided for @scheduled_on.
+  ///
+  /// In en, this message translates to:
+  /// **'scheduled {date}'**
+  String scheduled_on(String date);
+
+  /// No description provided for @due_on.
+  ///
+  /// In en, this message translates to:
+  /// **'due {date}'**
+  String due_on(String date);
+
+  /// No description provided for @range_day.
+  ///
+  /// In en, this message translates to:
+  /// **'day {day} of {total}'**
+  String range_day(int day, int total);
+
+  /// No description provided for @repeat_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{hourly} other{every {count} hours}}'**
+  String repeat_hours(int count);
+
+  /// No description provided for @repeat_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{daily} other{every {count} days}}'**
+  String repeat_days(int count);
+
+  /// No description provided for @repeat_weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{weekly} other{every {count} weeks}}'**
+  String repeat_weeks(int count);
+
+  /// No description provided for @repeat_months.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{monthly} other{every {count} months}}'**
+  String repeat_months(int count);
+
+  /// No description provided for @repeat_years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{yearly} other{every {count} years}}'**
+  String repeat_years(int count);
+
+  /// No description provided for @habit_window.
+  ///
+  /// In en, this message translates to:
+  /// **'every {min} to {max} days'**
+  String habit_window(int min, int max);
+
+  /// No description provided for @calendar_month.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get calendar_month;
+
+  /// No description provided for @calendar_two_weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'2 weeks'**
+  String get calendar_two_weeks;
+
+  /// No description provided for @calendar_week.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get calendar_week;
+
+  /// No description provided for @tag_palette.
+  ///
+  /// In en, this message translates to:
+  /// **'Palette'**
+  String get tag_palette;
+
+  /// No description provided for @tag_custom_color.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get tag_custom_color;
+
   /// No description provided for @today.
   ///
   /// In en, this message translates to:

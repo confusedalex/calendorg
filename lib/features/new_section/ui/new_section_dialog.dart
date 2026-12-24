@@ -37,14 +37,10 @@ class _NewSectionDialogState extends State<NewSectionDialog> {
 
     return DialogShell(
       title: context.l10n.add_event,
-      titleIcon: Icons.add,
       content: inboxFile == null
-          ? Row(
-              spacing: 12,
-              children: [
-                Icon(Icons.inbox_outlined, color: colors.error),
-                Expanded(child: Text(context.l10n.need_inbox_file)),
-              ],
+          ? Text(
+              context.l10n.need_inbox_file,
+              style: TextStyle(color: colors.onSurfaceVariant),
             )
           : Form(
               key: _formKey,
@@ -52,13 +48,12 @@ class _NewSectionDialogState extends State<NewSectionDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
-                  spacing: 8,
+                  spacing: 16,
                   children: [
                     TextFormField(
                       key: const Key('titleField'),
                       decoration: InputDecoration(
                         labelText: context.l10n.heading_title,
-                        filled: true,
                       ),
                       controller: _title,
                       autofocus: true,
@@ -67,10 +62,9 @@ class _NewSectionDialogState extends State<NewSectionDialog> {
                       validator: (value) =>
                           validate(context.l10n, value, context.l10n.title),
                     ),
-                    const SizedBox(height: 8),
-                    DialogSectionLabel(context.l10n.when),
                     DateTile(
                       key: const Key('datePickerButton'),
+                      label: context.l10n.when,
                       title: _timestamp.toMarkup(),
                       onTap: () => openDatePicker(
                         context,

@@ -17,14 +17,14 @@ class EventMarkers extends StatelessWidget {
         .map(settings.tagColorOf)
         .toSet();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 9),
+      padding: const EdgeInsets.only(bottom: 4),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          spacing: 2,
+          spacing: 3,
           children: colors
-              .map((color) => CircleAvatar(radius: 4, backgroundColor: color))
+              .map((color) => CircleAvatar(radius: 3.5, backgroundColor: color))
               .toList(),
         ),
       ),

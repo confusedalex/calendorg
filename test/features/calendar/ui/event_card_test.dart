@@ -76,16 +76,26 @@ void main() {
       testWidgets('EventCard displays correct TagColor', (tester) async {
         await initWidget(tester);
 
-        final card = tester.widget<Card>(
-          find.byKey(const Key('EventCardAccent')),
+        final dot = tester.widget<DecoratedBox>(
+          find.byKey(const Key('EventTagDot')),
         );
 
-        expect(card.color, isSameColorAs(meetupTagColor.color));
+        expect(
+          (dot.decoration as BoxDecoration).color,
+          isSameColorAs(meetupTagColor.color),
+        );
       });
-      testWidgets('EventCard display correct time', (tester) async {
+      testWidgets('EventCard shows a date range as readable text', (
+        tester,
+      ) async {
         await initWidget(tester);
 
-        expect(find.text(occurrence.timestamp.toMarkup()), findsOneWidget);
+        expect(find.text('all day'), findsOneWidget);
+        expect(
+          find.text('day 1 of 3  ·  meetups', findRichText: true),
+          findsOneWidget,
+        );
+        expect(find.text(occurrence.timestamp.toMarkup()), findsNothing);
       });
     });
     testWidgets('EventCard tap will open EventView', (tester) async {

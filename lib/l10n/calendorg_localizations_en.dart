@@ -231,6 +231,105 @@ class CalendorgLocalizationsEn extends CalendorgLocalizations {
   String get log_copied => 'Log copied to the clipboard';
 
   @override
+  String get all_day => 'all day';
+
+  @override
+  String get scheduled => 'scheduled';
+
+  @override
+  String get deadline => 'deadline';
+
+  @override
+  String scheduled_on(String date) {
+    return 'scheduled $date';
+  }
+
+  @override
+  String due_on(String date) {
+    return 'due $date';
+  }
+
+  @override
+  String range_day(int day, int total) {
+    return 'day $day of $total';
+  }
+
+  @override
+  String repeat_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'every $count hours',
+      one: 'hourly',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repeat_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'every $count days',
+      one: 'daily',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repeat_weeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'every $count weeks',
+      one: 'weekly',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repeat_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'every $count months',
+      one: 'monthly',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repeat_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'every $count years',
+      one: 'yearly',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String habit_window(int min, int max) {
+    return 'every $min to $max days';
+  }
+
+  @override
+  String get calendar_month => 'Month';
+
+  @override
+  String get calendar_two_weeks => '2 weeks';
+
+  @override
+  String get calendar_week => 'Week';
+
+  @override
+  String get tag_palette => 'Palette';
+
+  @override
+  String get tag_custom_color => 'Custom';
+
+  @override
   String get today => 'Today';
 
   @override

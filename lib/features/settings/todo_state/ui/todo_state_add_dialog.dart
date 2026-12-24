@@ -36,7 +36,6 @@ class _TodoStateAddDialogState extends State<TodoStateAddDialog> {
 
     return DialogShell(
       title: context.l10n.todo_state,
-      titleIcon: Icons.add_task,
       content: Form(
         key: _formKey,
         child: TextFormField(

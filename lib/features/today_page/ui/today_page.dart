@@ -1,9 +1,12 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/files/cubit/org_files_cubit.dart';
 import '../../../entities/occurrence/occurrence_getter.dart';
+import '../../../shared/ui/page_title.dart';
+import '../../../shared/ui/timestamp_format.dart';
 import '../../../util.dart';
 import '../../calendar/ui/event_card.dart';
 import '../../settings/agenda_files/ui/agenda_page.dart';
@@ -37,66 +40,68 @@ class TodayPage extends StatelessWidget {
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-              child: Text(
-                context.l10n.next_days(days),
-                style: theme.textTheme.headlineSmall!.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
+          SliverToBoxAdapter(child: PageTitle(context.l10n.next_days(days))),
           if (needsSetup)
             const SliverFillRemaining(hasScrollBody: false, child: _SetupHint())
           else if (occurrences.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 12,
-                  children: [
-                    Icon(
-                      Icons.event_available,
-                      size: 48,
-                      color: theme.colorScheme.outline,
-                    ),
-                    Text(
-                      context.l10n.no_upcoming_events(days),
-                      style: theme.textTheme.bodyMedium!.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          for (final dayOccurrences in byDay.values) ...[
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
                 child: Text(
-                  dayLabel(context, dayOccurrences.first.date),
-                  style: theme.textTheme.titleSmall!.copyWith(
+                  context.l10n.no_upcoming_events(days),
+                  style: theme.textTheme.bodyLarge!.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
             ),
+          for (final dayOccurrences in byDay.values) ...[
+            SliverToBoxAdapter(child: _DayHeader(dayOccurrences.first.date)),
             SliverList.list(
-              children:
-                  (dayOccurrences..sort(
-                        (a, b) => a.timestamp.startDateTime.compareTo(
-                          b.timestamp.startDateTime,
-                        ),
-                      ))
-                      .map(EventCard.new)
-                      .toList(),
+              children: (dayOccurrences..sort(compareByTimeOfDay))
+                  .map(EventCard.new)
+                  .toList(),
             ),
           ],
           const SliverPadding(padding: EdgeInsets.only(bottom: 16)),
+        ],
+      ),
+    );
+  }
+}
+
+class _DayHeader extends StatelessWidget {
+  final DateTime day;
+  const _DayHeader(this.day);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final label = dayLabel(context, day);
+    final isRelative =
+        label == context.l10n.today || label == context.l10n.tomorrow;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        spacing: 8,
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.titleMedium!.copyWith(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          if (isRelative)
+            Text(
+              DateFormat.MMMEd().format(day),
+              style: theme.textTheme.bodyMedium!.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
         ],
       ),
     );
@@ -114,13 +119,12 @@ class _SetupHint extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: 12,
+          spacing: 16,
           children: [
-            Icon(Icons.folder_open, size: 48, color: theme.colorScheme.outline),
             Text(
               context.l10n.setup_hint,
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium!.copyWith(
+              style: theme.textTheme.bodyLarge!.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),

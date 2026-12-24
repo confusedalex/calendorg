@@ -17,7 +17,6 @@ class StartingDateDialog extends StatelessWidget {
         builder: (context, state) {
           return DialogShell(
             title: context.l10n.starting_day,
-            titleIcon: Icons.calendar_view_week_outlined,
             showClose: true,
             content: RadioGroup(
               groupValue: state,

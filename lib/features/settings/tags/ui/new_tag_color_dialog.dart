@@ -1,4 +1,3 @@
-import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -6,6 +5,7 @@ import '../../../../core/settings/settings_cubit.dart';
 import '../../../../core/tag_colors/tag_color.dart';
 import '../../../../shared/ui/editor_dialog_shell.dart';
 import '../../../../util.dart';
+import 'tag_color_picker.dart';
 
 class NewTagColorDialog extends StatefulWidget {
   const NewTagColorDialog({super.key});
@@ -17,7 +17,9 @@ class NewTagColorDialog extends StatefulWidget {
 class _NewTagColorDialogState extends State<NewTagColorDialog> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
-  Color _color = Colors.blue;
+  late Color _color = nextTagColor(
+    context.read<SettingsCubit>().state.tagColors,
+  );
 
   @override
   void dispose() {
@@ -31,7 +33,6 @@ class _NewTagColorDialogState extends State<NewTagColorDialog> {
 
     return DialogShell(
       title: context.l10n.add_new_tag,
-      titleIcon: Icons.sell_outlined,
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -54,15 +55,9 @@ class _NewTagColorDialogState extends State<NewTagColorDialog> {
                   notIn: settingsCubit.state.tagColors.map((e) => e.tag),
                 ),
               ),
-              ColorPicker(
+              TagColorPicker(
                 color: _color,
-                padding: EdgeInsets.zero,
-                onColorChanged: (color) => setState(() => _color = color),
-                pickersEnabled: const <ColorPickerType, bool>{
-                  ColorPickerType.primary: false,
-                  ColorPickerType.accent: false,
-                  ColorPickerType.wheel: true,
-                },
+                onChanged: (color) => setState(() => _color = color),
               ),
             ],
           ),

@@ -22,7 +22,6 @@ class DatePicker extends StatelessWidget {
 
     return DialogShell(
       title: context.l10n.select_date,
-      titleIcon: Icons.date_range,
       content: BlocBuilder<DatePickerCubit, DatePickerState>(
         builder: (context, state) {
           final endTimeAllowed = state.endDateActive || state.startTimeActive;
@@ -180,7 +179,7 @@ class _Preview extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -248,7 +247,6 @@ class _PickerButton extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         alignment: Alignment.centerLeft,
         minimumSize: const Size.fromHeight(44),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         foregroundColor: error ? errorColor : null,
         side: error ? BorderSide(color: errorColor) : null,
       ),

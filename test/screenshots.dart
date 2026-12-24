@@ -31,12 +31,12 @@ const _todoStates = OrgTodoStatesWithIgnored(
 );
 
 final _tagColors = [
-  TagColor('travel', Colors.purple.shade300),
-  TagColor('friends', Colors.pink.shade300),
-  TagColor('sport', Colors.teal.shade400),
-  TagColor('work', Colors.blue.shade400),
-  TagColor('personal', Colors.green.shade400),
-  TagColor('study', Colors.orange.shade400),
+  TagColor('travel', tagPalette[4]),
+  TagColor('friends', tagPalette[6]),
+  TagColor('sport', tagPalette[5]),
+  TagColor('work', tagPalette[0]),
+  TagColor('personal', tagPalette[1]),
+  TagColor('study', tagPalette[3]),
 ];
 
 String _ts(int days, [String time = '', String suffix = '']) {

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
+import 'package:table_calendar/table_calendar.dart' show isSameDay;
 
 import '../../../core/files/cubit/org_files_cubit.dart';
 import '../../../core/settings/settings_cubit.dart';
 import '../../../entities/occurrence/occurrence.dart';
 import '../../../shared/ui/errors.dart';
+import '../../../shared/ui/timestamp_format.dart';
 import '../../../util.dart';
 import '../../event_view/ui/event_view.dart';
 
@@ -17,171 +20,193 @@ class EventCard extends StatelessWidget {
     final filesStatus = context.select(
       (OrgFilesCubit cubit) => cubit.state.status,
     );
-    final keyword = occurrence.entry.todoKeyword;
-    final eventIsDone = context.select(
+    final entry = occurrence.entry;
+    final keyword = entry.todoKeyword;
+    final isDone = context.select(
       (SettingsCubit cubit) => cubit.state.todoStates.done.contains(keyword),
     );
     final tagColor = context.select(
-      (SettingsCubit cubit) => cubit.state.tagColorOf(occurrence.entry),
+      (SettingsCubit cubit) => cubit.state.tagColorOf(entry),
     );
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final textTheme = theme.textTheme;
-    final scheduled = occurrence.entry.scheduled;
-    final deadline = occurrence.entry.deadline;
+    final muted = colors.onSurfaceVariant;
 
-    return Card(
-      key: const Key('EventCardAccent'),
-      elevation: 0,
-      color: tagColor,
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      clipBehavior: Clip.antiAlias,
+    return InkWell(
+      onTap: () async {
+        switch (filesStatus) {
+          case OrgFilesStatus.loading:
+            showError(context, context.l10n.error_edit_before_loading);
+          case OrgFilesStatus.success:
+            await showDialog(
+              context: context,
+              builder: (_) =>
+                  EventView(entry: entry, timestamp: occurrence.timestamp),
+            );
+          case OrgFilesStatus.failure:
+            showError(context, context.l10n.error_unknown);
+        }
+      },
       child: Padding(
-        padding: const EdgeInsets.only(left: 6),
-        child: Material(
-          color: colors.surfaceContainerLow,
-          child: InkWell(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              child: Row(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(width: 84, child: _Time(occurrence)),
+            Padding(
+              padding: const EdgeInsets.only(top: 7, right: 14),
+              child: DecoratedBox(
+                key: const Key('EventTagDot'),
+                decoration: BoxDecoration(
+                  color: isDone ? tagColor.withValues(alpha: 0.35) : tagColor,
+                  shape: BoxShape.circle,
+                ),
+                child: const SizedBox.square(dimension: 10),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 3,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 4,
+                  Text.rich(
+                    TextSpan(
+                      style: textTheme.titleMedium!.copyWith(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: isDone ? muted : colors.onSurface,
+                        height: 1.3,
+                      ),
                       children: [
-                        Text.rich(
+                        if (keyword != null) ...[
                           TextSpan(
-                            style: textTheme.titleMedium?.copyWith(
-                              color: eventIsDone
-                                  ? colors.onSurfaceVariant
-                                  : null,
-                            ),
-                            children: [
-                              if (keyword != null)
-                                TextSpan(
-                                  text: '$keyword ',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: eventIsDone
-                                        ? Colors.green.shade600
-                                        : colors.error,
-                                  ),
-                                ),
-                              TextSpan(
-                                text: occurrence.entry.title,
-                                style: eventIsDone
-                                    ? const TextStyle(
-                                        decoration: TextDecoration.lineThrough,
-                                      )
-                                    : null,
-                              ),
-                            ],
-                          ),
-                        ),
-                        _InfoLine(
-                          icon: Icons.schedule,
-                          text: occurrence.timestamp.toMarkup(),
-                          color: colors.onSurfaceVariant,
-                        ),
-                        if (scheduled != null)
-                          _InfoLine(
-                            icon: Icons.event_available,
-                            text: 'SCHEDULED: ${scheduled.toMarkup()}',
-                            color: colors.tertiary,
-                          ),
-                        if (deadline != null)
-                          _InfoLine(
-                            icon: Icons.flag_outlined,
-                            text: 'DEADLINE: ${deadline.toMarkup()}',
-                            color: colors.error,
-                          ),
-                        if (occurrence.entry.tags.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Wrap(
-                              spacing: 6,
-                              runSpacing: 4,
-                              children: occurrence.entry.tags
-                                  .map(_TagPill.new)
-                                  .toList(),
+                            text: keyword,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                              color: isDone ? muted : colors.primary,
                             ),
                           ),
+                          const TextSpan(text: ' '),
+                        ],
+                        TextSpan(
+                          text: entry.title,
+                          style: isDone
+                              ? TextStyle(
+                                  decoration: TextDecoration.lineThrough,
+                                  decorationColor: muted,
+                                )
+                              : null,
+                        ),
                       ],
                     ),
                   ),
+                  _Details(occurrence),
                 ],
               ),
             ),
-            onTap: () async {
-              switch (filesStatus) {
-                case OrgFilesStatus.loading:
-                  showError(context, context.l10n.error_edit_before_loading);
-                case OrgFilesStatus.success:
-                  await showDialog(
-                    context: context,
-                    builder: (_) => EventView(
-                      entry: occurrence.entry,
-                      timestamp: occurrence.timestamp,
-                    ),
-                  );
-                case OrgFilesStatus.failure:
-                  showError(context, context.l10n.error_unknown);
-              }
-            },
-          ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _InfoLine extends StatelessWidget {
-  final IconData icon;
-  final String text;
-  final Color color;
-
-  const _InfoLine({
-    required this.icon,
-    required this.text,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) => Row(
-    spacing: 6,
-    children: [
-      Icon(icon, size: 14, color: color),
-      Flexible(
-        child: Text(
-          text,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color),
-        ),
-      ),
-    ],
-  );
-}
-
-class _TagPill extends StatelessWidget {
-  final String tag;
-  const _TagPill(this.tag);
+class _Time extends StatelessWidget {
+  final Occurrence occurrence;
+  const _Time(this.occurrence);
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final localizations = MaterialLocalizations.of(context);
+    final use24Hours = MediaQuery.alwaysUse24HourFormatOf(context);
+    String format(TimeOfDay time) =>
+        localizations.formatTimeOfDay(time, alwaysUse24HourFormat: use24Hours);
+    const tabular = [FontFeature.tabularFigures()];
+    final main = theme.textTheme.bodyLarge!.copyWith(
+      fontWeight: FontWeight.w600,
+      fontFeatures: tabular,
+      height: 1.45,
+    );
+    final small = theme.textTheme.bodyMedium!.copyWith(
+      color: muted,
+      fontFeatures: tabular,
+    );
+
+    final (:start, :end) = timesOn(occurrence.timestamp, occurrence.date);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (start != null)
+          Text(format(start), style: main, maxLines: 1)
+        else if (end != null)
+          Text('– ${format(end)}', style: main, maxLines: 1)
+        else
+          Text(
+            context.l10n.all_day,
+            style: main.copyWith(color: muted, fontSize: small.fontSize),
+            maxLines: 1,
+          ),
+        if (start != null && end != null)
+          Text(format(end), style: small, maxLines: 1),
+      ],
+    );
+  }
+}
+
+class _Details extends StatelessWidget {
+  final Occurrence occurrence;
+  const _Details(this.occurrence);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: colors.surfaceContainerHighest,
-        shape: const StadiumBorder(),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        child: Text(
-          tag,
-          style: Theme.of(
-            context,
-          ).textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant),
+    final entry = occurrence.entry;
+    final date = occurrence.date;
+    final kind = occurrence.kind;
+    final shortDate = DateFormat.MMMd();
+    final scheduled = entry.scheduled?.startDateTime;
+    final deadline = entry.deadline?.startDateTime;
+
+    final parts = <TextSpan>[
+      if (rangeDayLabel(l10n, occurrence.timestamp, date) case final range?)
+        TextSpan(text: range),
+      if (repeatLabel(l10n, occurrence.timestamp) case final repeat?)
+        TextSpan(text: repeat),
+      if (kind == OccurrenceKind.scheduled) TextSpan(text: l10n.scheduled),
+      if (kind == OccurrenceKind.deadline)
+        TextSpan(
+          text: l10n.deadline,
+          style: TextStyle(color: colors.error, fontWeight: FontWeight.w600),
         ),
+      if (kind == OccurrenceKind.timestamp &&
+          scheduled != null &&
+          !isSameDay(scheduled, date))
+        TextSpan(text: l10n.scheduled_on(shortDate.format(scheduled))),
+      if (kind != OccurrenceKind.deadline &&
+          deadline != null &&
+          !isSameDay(deadline, date))
+        TextSpan(text: l10n.due_on(shortDate.format(deadline))),
+      if (entry.tags.isNotEmpty) TextSpan(text: entry.tags.join(', ')),
+    ];
+    if (parts.isEmpty) return const SizedBox.shrink();
+
+    return Text.rich(
+      TextSpan(
+        style: Theme.of(
+          context,
+        ).textTheme.bodyMedium!.copyWith(color: colors.onSurfaceVariant),
+        children: [
+          for (final (i, part) in parts.indexed) ...[
+            if (i > 0) const TextSpan(text: '  ·  '),
+            part,
+          ],
+        ],
       ),
     );
   }

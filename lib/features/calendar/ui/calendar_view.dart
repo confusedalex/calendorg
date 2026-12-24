@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import '../../../core/files/cubit/org_files_cubit.dart';
 import '../../../core/settings/settings_cubit.dart';
 import '../../../entities/occurrence/occurrence_getter.dart';
+import '../../../shared/ui/timestamp_format.dart';
 import '../../../util.dart';
 import '../../new_section/ui/new_section_dialog.dart';
 import '../model/calendar_cubit.dart';
@@ -34,16 +36,18 @@ class CalendarView extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final textTheme = theme.textTheme;
-    const cellShape = BoxDecoration(
-      borderRadius: BorderRadius.all(Radius.circular(12)),
+    final dayText = textTheme.bodyLarge!.copyWith(
+      fontSize: 17,
+      fontWeight: FontWeight.w500,
+      color: colors.onSurface,
+      fontFeatures: const [FontFeature.tabularFigures()],
     );
+    const circle = BoxDecoration(shape: BoxShape.circle);
     final dayEvents = [...?occurrencesByDate[dateKey(selectedDate)]]
-      ..sort(
-        (a, b) =>
-            a.timestamp.startDateTime.compareTo(b.timestamp.startDateTime),
-      );
+      ..sort(compareByTimeOfDay);
     return Scaffold(
       floatingActionButton: FloatingActionButton(
+        tooltip: context.l10n.add_event,
         onPressed: () => showDialog<void>(
           context: context,
           builder: (_) => NewSectionDialog(
@@ -54,10 +58,12 @@ class CalendarView extends StatelessWidget {
       ),
       body: Column(
         children: [
+          _Header(focusedDay: focusedDay, format: calendarFormat),
           TableCalendar(
             firstDay: DateTime.utc(1900),
             lastDay: DateTime.utc(2100),
             focusedDay: focusedDay,
+            headerVisible: false,
             onPageChanged: context.read<CalendarCubit>().focusDate,
             startingDayOfWeek: startingDay,
             selectedDayPredicate: (day) {
@@ -68,67 +74,35 @@ class CalendarView extends StatelessWidget {
             calendarFormat: calendarFormat,
             onFormatChanged: context.read<CalendarCubit>().changeFormat,
             eventLoader: (day) => occurrencesByDate[dateKey(day)] ?? [],
-            rowHeight: 56,
-            headerStyle: HeaderStyle(
-              titleTextStyle: textTheme.titleLarge!.copyWith(
+            rowHeight: 60,
+            daysOfWeekHeight: 32,
+            daysOfWeekStyle: DaysOfWeekStyle(
+              weekdayStyle: textTheme.labelLarge!.copyWith(
+                color: colors.onSurface,
                 fontWeight: FontWeight.w600,
               ),
-              headerPadding: const EdgeInsets.fromLTRB(16, 4, 0, 4),
-              leftChevronMargin: EdgeInsets.zero,
-              rightChevronMargin: const EdgeInsets.only(right: 4),
-              formatButtonTextStyle: textTheme.labelLarge!,
-              formatButtonDecoration: BoxDecoration(
-                border: Border.all(color: colors.outlineVariant),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              formatButtonPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 6,
-              ),
-              leftChevronIcon: Icon(
-                Icons.chevron_left,
+              weekendStyle: textTheme.labelLarge!.copyWith(
                 color: colors.onSurfaceVariant,
-              ),
-              rightChevronIcon: Icon(
-                Icons.chevron_right,
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-            daysOfWeekStyle: DaysOfWeekStyle(
-              weekdayStyle: textTheme.labelMedium!.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-              weekendStyle: textTheme.labelMedium!.copyWith(
-                color: colors.onSurfaceVariant.withValues(alpha: 0.7),
+                fontWeight: FontWeight.w600,
               ),
             ),
             calendarStyle: CalendarStyle(
-              cellMargin: const EdgeInsets.symmetric(
-                horizontal: 4,
-                vertical: 3,
-              ),
-              defaultDecoration: cellShape,
-              weekendDecoration: cellShape,
-              outsideDecoration: cellShape,
-              defaultTextStyle: textTheme.bodyMedium!,
-              weekendTextStyle: textTheme.bodyMedium!.copyWith(
+              cellMargin: const EdgeInsets.fromLTRB(4, 2, 4, 14),
+              defaultTextStyle: dayText,
+              weekendTextStyle: dayText.copyWith(
                 color: colors.onSurfaceVariant,
               ),
-              outsideTextStyle: textTheme.bodyMedium!.copyWith(
-                color: colors.onSurface.withValues(alpha: 0.35),
+              outsideTextStyle: dayText.copyWith(color: colors.outline),
+              todayDecoration: circle.copyWith(
+                border: Border.all(color: colors.primary, width: 2),
               ),
-              todayDecoration: cellShape.copyWith(
-                border: Border.all(color: colors.primary, width: 1.5),
-              ),
-              todayTextStyle: textTheme.bodyMedium!.copyWith(
+              todayTextStyle: dayText.copyWith(
                 color: colors.primary,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
               ),
-              selectedDecoration: cellShape.copyWith(
-                color: colors.secondaryContainer,
-              ),
-              selectedTextStyle: textTheme.bodyMedium!.copyWith(
-                color: colors.onSecondaryContainer,
+              selectedDecoration: circle.copyWith(color: colors.onSurface),
+              selectedTextStyle: dayText.copyWith(
+                color: colors.surface,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -141,9 +115,8 @@ class CalendarView extends StatelessWidget {
               },
             ),
           ),
-          const Padding(padding: EdgeInsets.fromLTRB(8, 8, 8, 8)),
-          const Divider(height: 1),
-          const Padding(padding: EdgeInsets.fromLTRB(8, 8, 8, 8)),
+          const SizedBox(height: 8),
+          const Divider(),
           Expanded(
             child: RefreshIndicator(
               onRefresh: context.read<OrgFilesCubit>().reload,
@@ -156,7 +129,7 @@ class CalendarView extends StatelessWidget {
                       child: Center(
                         child: Text(
                           context.l10n.no_events,
-                          style: textTheme.bodyMedium!.copyWith(
+                          style: textTheme.bodyLarge!.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
                         ),
@@ -164,7 +137,7 @@ class CalendarView extends StatelessWidget {
                     )
                   else
                     SliverPadding(
-                      padding: const EdgeInsets.only(bottom: 88),
+                      padding: const EdgeInsets.only(top: 6, bottom: 88),
                       sliver: SliverList.list(
                         children: dayEvents.map(EventCard.new).toList(),
                       ),
@@ -172,6 +145,89 @@ class CalendarView extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  final DateTime focusedDay;
+  final CalendarFormat format;
+
+  const _Header({required this.focusedDay, required this.format});
+
+  static const _formats = [
+    CalendarFormat.month,
+    CalendarFormat.twoWeeks,
+    CalendarFormat.week,
+  ];
+
+  DateTime _step(int direction) => switch (format) {
+    CalendarFormat.month => DateTime(
+      focusedDay.year,
+      focusedDay.month + direction,
+    ),
+    CalendarFormat.twoWeeks => focusedDay.add(Duration(days: 14 * direction)),
+    CalendarFormat.week => focusedDay.add(Duration(days: 7 * direction)),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final cubit = context.read<CalendarCubit>();
+    final l10n = context.l10n;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: const Key('CalendarTitle'),
+                onPressed: () => cubit.selectDate(DateTime.now()),
+                style: TextButton.styleFrom(
+                  foregroundColor: colors.onSurface,
+                  textStyle: theme.textTheme.headlineSmall!.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                child: Text(DateFormat.yMMMM().format(focusedDay)),
+              ),
+            ),
+          ),
+          OutlinedButton(
+            key: const Key('CalendarFormatButton'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: colors.onSurface,
+              minimumSize: const Size(0, 40),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+            ),
+            onPressed: () => cubit.changeFormat(
+              _formats[(_formats.indexOf(format) + 1) % _formats.length],
+            ),
+            child: Text(switch (format) {
+              CalendarFormat.month => l10n.calendar_month,
+              CalendarFormat.twoWeeks => l10n.calendar_two_weeks,
+              CalendarFormat.week => l10n.calendar_week,
+            }),
+          ),
+          IconButton(
+            key: const Key('CalendarPrevious'),
+            tooltip: MaterialLocalizations.of(context).previousPageTooltip,
+            onPressed: () => cubit.focusDate(_step(-1)),
+            icon: Icon(Icons.chevron_left, size: 28, color: colors.onSurface),
+          ),
+          IconButton(
+            key: const Key('CalendarNext'),
+            tooltip: MaterialLocalizations.of(context).nextPageTooltip,
+            onPressed: () => cubit.focusDate(_step(1)),
+            icon: Icon(Icons.chevron_right, size: 28, color: colors.onSurface),
           ),
         ],
       ),

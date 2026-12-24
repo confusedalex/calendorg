@@ -13,7 +13,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
-import 'package:table_calendar/src/widgets/format_button.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import '../../../helpers/preferences.dart';
@@ -152,12 +151,28 @@ void main() {
       await pumpWidgetToTester(tester);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(FormatButton));
+      await tester.tap(find.byKey(const Key('CalendarFormatButton')));
 
       expect(
         calendarCubit.state.calendarFormat,
         equals(CalendarFormat.twoWeeks),
       );
+    });
+    testWidgets('The arrows move a month', (tester) async {
+      await pumpWidgetToTester(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('May 2025'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('CalendarNext')));
+      await tester.pumpAndSettle();
+      expect(calendarCubit.state.focusedDay.month, 6);
+      expect(find.text('June 2025'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('CalendarPrevious')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('CalendarPrevious')));
+      await tester.pumpAndSettle();
+      expect(calendarCubit.state.focusedDay.month, 4);
     });
     testWidgets(
       'CalendarView shows eventCards for every event, when events are there',

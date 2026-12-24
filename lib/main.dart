@@ -154,7 +154,9 @@ class _HomePageState extends State<HomePage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (filesState.status == OrgFilesStatus.loading)
-                const LinearProgressIndicator(minHeight: 2),
+                const LinearProgressIndicator(minHeight: 1)
+              else
+                const Divider(),
               NavigationBar(
                 onDestinationSelected: (value) => setState(() {
                   index = value;

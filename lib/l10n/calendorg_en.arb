@@ -103,6 +103,71 @@
   "copy_log": "Copy log",
   "log_copied": "Log copied to the clipboard",
 
+  "all_day": "all day",
+  "scheduled": "scheduled",
+  "deadline": "deadline",
+  "scheduled_on": "scheduled {date}",
+  "@scheduled_on": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "due_on": "due {date}",
+  "@due_on": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "range_day": "day {day} of {total}",
+  "@range_day": {
+    "placeholders": {
+      "day": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "repeat_hours": "{count, plural, =1{hourly} other{every {count} hours}}",
+  "@repeat_hours": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "repeat_days": "{count, plural, =1{daily} other{every {count} days}}",
+  "@repeat_days": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "repeat_weeks": "{count, plural, =1{weekly} other{every {count} weeks}}",
+  "@repeat_weeks": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "repeat_months": "{count, plural, =1{monthly} other{every {count} months}}",
+  "@repeat_months": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "repeat_years": "{count, plural, =1{yearly} other{every {count} years}}",
+  "@repeat_years": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "habit_window": "every {min} to {max} days",
+  "@habit_window": {
+    "placeholders": {
+      "min": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "calendar_month": "Month",
+  "calendar_two_weeks": "2 weeks",
+  "calendar_week": "Week",
+  "tag_palette": "Palette",
+  "tag_custom_color": "Custom",
+
   "today": "Today",
   "tomorrow": "Tomorrow",
   "no_events": "No events",

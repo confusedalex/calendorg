@@ -19,7 +19,21 @@ class TagsPage extends StatefulWidget {
 class _TagsPageState extends State<TagsPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.l10n.tag_colors)),
+    appBar: AppBar(
+      title: Text(context.l10n.tag_colors),
+      actions: [
+        IconButton(
+          key: const Key('AddTagButton'),
+          tooltip: context.l10n.add_new_tag,
+          icon: const Icon(Icons.add),
+          onPressed: () => showDialog(
+            context: context,
+            builder: (_) => const NewTagColorDialog(),
+          ),
+        ),
+        const SizedBox(width: 4),
+      ],
+    ),
     body: BlocSelector<SettingsCubit, AppSettings, List<TagColor>>(
       selector: (settings) => settings.tagColors,
       builder: (_, state) => ReorderableListView(
@@ -33,13 +47,13 @@ class _TagsPageState extends State<TagsPage> {
                   index: i,
                   child: const Icon(Icons.drag_handle),
                 ),
-                leading: Container(
-                  width: 24,
-                  height: 24,
+                minLeadingWidth: 12,
+                leading: DecoratedBox(
                   decoration: BoxDecoration(
                     color: tagColor.color,
                     shape: BoxShape.circle,
                   ),
+                  child: const SizedBox.square(dimension: 12),
                 ),
                 onTap: () async {
                   await showDialog(
@@ -53,16 +67,6 @@ class _TagsPageState extends State<TagsPage> {
         onReorderItem: (oldIndex, newIndex) =>
             context.read<SettingsCubit>().reorderTagColors(oldIndex, newIndex),
       ),
-    ),
-    floatingActionButton: FloatingActionButton.extended(
-      onPressed: () async {
-        await showDialog(
-          context: context,
-          builder: (_) => const NewTagColorDialog(),
-        );
-      },
-      icon: const Icon(Icons.add),
-      label: Text(context.l10n.add),
     ),
   );
 }

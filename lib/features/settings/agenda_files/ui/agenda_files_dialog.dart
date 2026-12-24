@@ -79,7 +79,6 @@ class AgendaFilesDialog extends StatelessWidget {
 
     return DialogShell(
       title: context.l10n.agenda_files,
-      titleIcon: Icons.folder_copy_outlined,
       showClose: true,
       content: BlocBuilder<OrgFilesCubit, OrgFilesState>(
         builder: (_, state) => ListView.builder(

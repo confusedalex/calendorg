@@ -53,31 +53,28 @@ class _EventViewState extends State<EventView> {
   Widget build(BuildContext context) {
     return DialogShell(
       title: context.l10n.edit_event,
-      titleIcon: Icons.edit_calendar,
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
-            spacing: 8,
+            spacing: 16,
             children: [
               TextFormField(
                 key: const Key('TitleField'),
                 controller: _title,
                 decoration: InputDecoration(
                   labelText: context.l10n.event_title,
-                  filled: true,
                 ),
                 textCapitalization: TextCapitalization.sentences,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
                 validator: (value) =>
                     validate(context.l10n, value, context.l10n.event_title),
               ),
-              const SizedBox(height: 8),
-              DialogSectionLabel(context.l10n.when),
               DateTile(
                 key: const Key('datePickerButton'),
+                label: context.l10n.when,
                 title: _timestamp.toMarkup(),
                 onTap: () => openDatePicker(
                   context,

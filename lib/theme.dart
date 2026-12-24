@@ -1,278 +1,186 @@
-import 'package:flex_color_scheme/flex_color_scheme.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-/// The [AppTheme] defines light and dark themes for the app.
-///
-/// Theme setup for FlexColorScheme package v8.
-/// Use same major flex_color_scheme package version. If you use a
-/// lower minor version, some properties may not be supported.
-/// In that case, remove them after copying this theme to your
-/// app or upgrade the package to version 8.4.0.
-///
-/// Use it in a [MaterialApp] like this:
-///
-/// MaterialApp(
-///   theme: AppTheme.light,
-///   darkTheme: AppTheme.dark,
-/// );
 abstract final class AppTheme {
-  // The FlexColorScheme defined light mode ThemeData.
-  static ThemeData light = FlexThemeData.light(
-    // Using FlexColorScheme built-in FlexScheme enum based colors
-    scheme: FlexScheme.shadNeutral,
-    // Input color modifiers.
-    swapLegacyOnMaterial3: true,
-    // Surface color adjustments.
-    lightIsWhite: true,
-    // Convenience direct styling properties.
-    bottomAppBarElevation: 0.5,
-    // Component theme configurations for light mode.
-    subThemesData: const FlexSubThemesData(
-      interactionEffects: true,
-      blendOnLevel: 10,
-      useM2StyleDividerInM3: true,
-      splashType: FlexSplashType.instantSplash,
-      splashTypeAdaptive: FlexSplashType.instantSplash,
-      adaptiveElevationShadowsBack: FlexAdaptive.all(),
-      adaptiveAppBarScrollUnderOff: FlexAdaptive.all(),
-      defaultRadius: 6,
-      elevatedButtonSchemeColor: SchemeColor.onPrimaryContainer,
-      elevatedButtonSecondarySchemeColor: SchemeColor.primaryContainer,
-      outlinedButtonSchemeColor: SchemeColor.onSurface,
-      outlinedButtonOutlineSchemeColor: SchemeColor.outlineVariant,
-      toggleButtonsBorderSchemeColor: SchemeColor.outlineVariant,
-      segmentedButtonSchemeColor: SchemeColor.primary,
-      segmentedButtonBorderSchemeColor: SchemeColor.outlineVariant,
-      switchThumbSchemeColor: SchemeColor.onPrimaryContainer,
-      switchAdaptiveCupertinoLike: FlexAdaptive.all(),
-      unselectedToggleIsColored: true,
-      sliderValueTinted: true,
-      sliderTrackHeight: 8,
-      inputDecoratorIsDense: true,
-      inputDecoratorContentPadding: EdgeInsetsDirectional.fromSTEB(
-        12,
-        12,
-        12,
-        12,
+  static final ThemeData light = _build(
+    ColorScheme.fromSeed(seedColor: _accent).copyWith(
+      primary: const Color(0xFF1F3F66),
+      onPrimary: const Color(0xFFFFFFFF),
+      surface: const Color(0xFFFCFBF9),
+      onSurface: const Color(0xFF0E0E0D),
+      onSurfaceVariant: const Color(0xFF45443F),
+      surfaceContainerLowest: const Color(0xFFFFFFFF),
+      surfaceContainerLow: const Color(0xFFF4F3F0),
+      surfaceContainer: const Color(0xFFEDECE8),
+      surfaceContainerHigh: const Color(0xFFF6F5F2),
+      surfaceContainerHighest: const Color(0xFFE2E0DB),
+      outline: const Color(0xFF6E6C66),
+      outlineVariant: const Color(0xFFC6C3BC),
+    ),
+  );
+
+  static final ThemeData dark = _build(
+    ColorScheme.fromSeed(
+      seedColor: _accent,
+      brightness: Brightness.dark,
+    ).copyWith(
+      primary: const Color(0xFFB4D0FF),
+      onPrimary: const Color(0xFF0A1F3D),
+      surface: const Color(0xFF0E0E0D),
+      onSurface: const Color(0xFFF5F3EE),
+      onSurfaceVariant: const Color(0xFFC2BFB8),
+      surfaceContainerLowest: const Color(0xFF080808),
+      surfaceContainerLow: const Color(0xFF181817),
+      surfaceContainer: const Color(0xFF1D1D1C),
+      surfaceContainerHigh: const Color(0xFF222220),
+      surfaceContainerHighest: const Color(0xFF34332F),
+      outline: const Color(0xFF8E8C85),
+      outlineVariant: const Color(0xFF4A4843),
+    ),
+  );
+
+  static const _accent = Color(0xFF3D5A80);
+  static const _small = BorderRadius.all(Radius.circular(8));
+  static const _large = BorderRadius.all(Radius.circular(16));
+
+  static ThemeData _build(ColorScheme colors) {
+    final base = ThemeData(colorScheme: colors);
+    final text = Typography.englishLike2021.merge(base.textTheme);
+    const smallShape = RoundedRectangleBorder(borderRadius: _small);
+    final buttonText = text.labelLarge!.copyWith(
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+    );
+
+    return base.copyWith(
+      scaffoldBackgroundColor: colors.surface,
+      appBarTheme: AppBarTheme(
+        backgroundColor: colors.surface,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        titleTextStyle: text.titleLarge!.copyWith(
+          color: colors.onSurface,
+          fontWeight: FontWeight.w700,
+        ),
       ),
-      inputDecoratorBorderSchemeColor: SchemeColor.primary,
-      inputDecoratorBorderType: FlexInputBorderType.outline,
-      inputDecoratorRadius: 8,
-      inputDecoratorBorderWidth: 0.5,
-      inputDecoratorFocusedBorderWidth: 2,
-      fabUseShape: true,
-      fabAlwaysCircular: true,
-      chipSchemeColor: SchemeColor.secondaryContainer,
-      chipSelectedSchemeColor: SchemeColor.primaryContainer,
-      chipFontSize: 12,
-      chipIconSize: 16,
-      chipPadding: EdgeInsetsDirectional.fromSTEB(4, 4, 4, 4),
-      cardRadius: 12,
-      popupMenuRadius: 6,
-      popupMenuElevation: 4,
-      alignedDropdown: true,
-      tooltipRadius: 6,
-      tooltipSchemeColor: SchemeColor.surfaceContainerHigh,
-      tooltipOpacity: 0.96,
-      dialogBackgroundSchemeColor: SchemeColor.surfaceContainerHigh,
-      dialogRadius: 12,
-      snackBarRadius: 6,
-      snackBarElevation: 6,
-      snackBarBackgroundSchemeColor: SchemeColor.surfaceContainerLow,
-      appBarBackgroundSchemeColor: SchemeColor.surfaceContainerLowest,
-      appBarScrolledUnderElevation: 0.5,
-      bottomAppBarHeight: 60,
-      tabBarIndicatorWeight: 4,
-      tabBarIndicatorTopRadius: 4,
-      tabBarDividerColor: Color(0x00000000),
-      drawerRadius: 0,
-      drawerElevation: 2,
-      drawerIndicatorOpacity: 0.5,
-      bottomSheetBackgroundColor: SchemeColor.surfaceContainerHigh,
-      bottomSheetModalBackgroundColor: SchemeColor.surfaceContainer,
-      bottomSheetRadius: 12,
-      bottomSheetElevation: 4,
-      bottomSheetModalElevation: 6,
-      bottomNavigationBarSelectedLabelSchemeColor: SchemeColor.primary,
-      bottomNavigationBarMutedUnselectedLabel: true,
-      bottomNavigationBarSelectedIconSchemeColor: SchemeColor.primary,
-      bottomNavigationBarMutedUnselectedIcon: true,
-      bottomNavigationBarBackgroundSchemeColor: SchemeColor.surfaceContainer,
-      bottomNavigationBarElevation: 0,
-      menuRadius: 6,
-      menuElevation: 4,
-      menuSchemeColor: SchemeColor.surfaceContainerLowest,
-      menuPadding: EdgeInsetsDirectional.fromSTEB(6, 10, 5, 10),
-      menuBarRadius: 0,
-      menuBarElevation: 0,
-      menuBarShadowColor: Color(0x00000000),
-      menuIndicatorBackgroundSchemeColor: SchemeColor.surfaceContainerHigh,
-      menuIndicatorRadius: 6,
-      searchBarElevation: 0,
-      searchViewElevation: 0,
-      navigationBarIndicatorSchemeColor: SchemeColor.secondaryContainer,
-      navigationBarBackgroundSchemeColor: SchemeColor.surfaceContainer,
-      navigationBarElevation: 0,
-      navigationBarHeight: 72,
-      navigationRailUseIndicator: true,
-      navigationRailIndicatorSchemeColor: SchemeColor.secondaryContainer,
-      navigationRailIndicatorOpacity: 1,
-      navigationRailBackgroundSchemeColor: SchemeColor.surfaceContainer,
-    ),
-    // ColorScheme seed generation configuration for light mode.
-    keyColors: const FlexKeyColors(
-      useSecondary: true,
-      useTertiary: true,
-      useError: true,
-      keepPrimary: true,
-      keepSecondary: true,
-      keepError: true,
-      keepTertiaryContainer: true,
-    ),
-    tones: FlexSchemeVariant.chroma
-        .tones(Brightness.light)
-        .higherContrastFixed()
-        .monochromeSurfaces(),
-    // Direct ThemeData properties.
-    visualDensity: FlexColorScheme.comfortablePlatformDensity,
-    materialTapTargetSize: MaterialTapTargetSize.padded,
-    cupertinoOverrideTheme: const CupertinoThemeData(applyThemeToAll: true),
-  );
-
-  // The FlexColorScheme defined dark mode ThemeData.
-  static ThemeData dark = _darkSwitchThumb(_flexDark);
-
-  static final ThemeData _flexDark = FlexThemeData.dark(
-    // Using FlexColorScheme built-in FlexScheme enum based colors.
-    scheme: FlexScheme.shadNeutral,
-    // Input color modifiers.
-    swapLegacyOnMaterial3: true,
-    // Convenience direct styling properties.
-    bottomAppBarElevation: 0.5,
-    // Component theme configurations for dark mode.
-    subThemesData: const FlexSubThemesData(
-      interactionEffects: true,
-      blendOnLevel: 20,
-      blendOnColors: true,
-      useM2StyleDividerInM3: true,
-      splashType: FlexSplashType.instantSplash,
-      splashTypeAdaptive: FlexSplashType.instantSplash,
-      adaptiveElevationShadowsBack: FlexAdaptive.all(),
-      adaptiveAppBarScrollUnderOff: FlexAdaptive.all(),
-      defaultRadius: 6,
-      elevatedButtonSchemeColor: SchemeColor.onPrimaryContainer,
-      elevatedButtonSecondarySchemeColor: SchemeColor.primaryContainer,
-      outlinedButtonSchemeColor: SchemeColor.onSurface,
-      outlinedButtonOutlineSchemeColor: SchemeColor.outlineVariant,
-      toggleButtonsBorderSchemeColor: SchemeColor.outlineVariant,
-      segmentedButtonSchemeColor: SchemeColor.primary,
-      segmentedButtonBorderSchemeColor: SchemeColor.outlineVariant,
-      switchThumbSchemeColor: SchemeColor.onPrimaryContainer,
-      switchAdaptiveCupertinoLike: FlexAdaptive.all(),
-      unselectedToggleIsColored: true,
-      sliderValueTinted: true,
-      sliderTrackHeight: 8,
-      inputDecoratorIsDense: true,
-      inputDecoratorContentPadding: EdgeInsetsDirectional.fromSTEB(
-        12,
-        12,
-        12,
-        12,
+      navigationBarTheme: NavigationBarThemeData(
+        height: 76,
+        elevation: 0,
+        backgroundColor: colors.surface,
+        indicatorColor: colors.onSurface,
+        indicatorShape: smallShape,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => text.labelMedium!.copyWith(
+            color: states.contains(WidgetState.selected)
+                ? colors.onSurface
+                : colors.onSurfaceVariant,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            size: 24,
+            color: states.contains(WidgetState.selected)
+                ? colors.surface
+                : colors.onSurfaceVariant,
+          ),
+        ),
       ),
-      inputDecoratorBorderSchemeColor: SchemeColor.primary,
-      inputDecoratorBorderType: FlexInputBorderType.outline,
-      inputDecoratorRadius: 8,
-      inputDecoratorBorderWidth: 0.5,
-      inputDecoratorFocusedBorderWidth: 2,
-      fabUseShape: true,
-      fabAlwaysCircular: true,
-      chipSchemeColor: SchemeColor.secondaryContainer,
-      chipSelectedSchemeColor: SchemeColor.primaryContainer,
-      chipFontSize: 12,
-      chipIconSize: 16,
-      chipPadding: EdgeInsetsDirectional.fromSTEB(4, 4, 4, 4),
-      cardRadius: 12,
-      popupMenuRadius: 6,
-      popupMenuElevation: 4,
-      alignedDropdown: true,
-      tooltipRadius: 6,
-      tooltipSchemeColor: SchemeColor.surfaceContainerHigh,
-      tooltipOpacity: 0.96,
-      dialogBackgroundSchemeColor: SchemeColor.surfaceContainerHigh,
-      dialogRadius: 12,
-      snackBarRadius: 6,
-      snackBarElevation: 6,
-      snackBarBackgroundSchemeColor: SchemeColor.surfaceContainerLow,
-      appBarBackgroundSchemeColor: SchemeColor.surfaceContainerLowest,
-      appBarScrolledUnderElevation: 2.5,
-      bottomAppBarHeight: 60,
-      tabBarIndicatorWeight: 4,
-      tabBarIndicatorTopRadius: 4,
-      tabBarDividerColor: Color(0x00000000),
-      drawerRadius: 0,
-      drawerElevation: 2,
-      drawerIndicatorOpacity: 0.5,
-      bottomSheetBackgroundColor: SchemeColor.surfaceContainerHigh,
-      bottomSheetModalBackgroundColor: SchemeColor.surfaceContainer,
-      bottomSheetRadius: 12,
-      bottomSheetElevation: 4,
-      bottomSheetModalElevation: 6,
-      bottomNavigationBarSelectedLabelSchemeColor: SchemeColor.primary,
-      bottomNavigationBarMutedUnselectedLabel: true,
-      bottomNavigationBarSelectedIconSchemeColor: SchemeColor.primary,
-      bottomNavigationBarMutedUnselectedIcon: true,
-      bottomNavigationBarBackgroundSchemeColor: SchemeColor.surfaceContainer,
-      bottomNavigationBarElevation: 0,
-      menuRadius: 6,
-      menuElevation: 4,
-      menuSchemeColor: SchemeColor.surfaceContainerLowest,
-      menuPadding: EdgeInsetsDirectional.fromSTEB(6, 10, 5, 10),
-      menuBarRadius: 0,
-      menuBarElevation: 0,
-      menuBarShadowColor: Color(0x00000000),
-      menuIndicatorBackgroundSchemeColor: SchemeColor.surfaceContainerHigh,
-      menuIndicatorRadius: 6,
-      searchBarElevation: 0,
-      searchViewElevation: 0,
-      navigationBarIndicatorSchemeColor: SchemeColor.secondaryContainer,
-      navigationBarBackgroundSchemeColor: SchemeColor.surfaceContainer,
-      navigationBarElevation: 0,
-      navigationBarHeight: 72,
-      navigationRailUseIndicator: true,
-      navigationRailIndicatorSchemeColor: SchemeColor.secondaryContainer,
-      navigationRailIndicatorOpacity: 1,
-      navigationRailBackgroundSchemeColor: SchemeColor.surfaceContainer,
-    ),
-    // ColorScheme seed configuration setup for dark mode.
-    keyColors: const FlexKeyColors(
-      useSecondary: true,
-      useTertiary: true,
-      useError: true,
-      keepPrimary: true,
-      keepSecondary: true,
-      keepTertiaryContainer: true,
-    ),
-    tones: FlexSchemeVariant.chroma
-        .tones(Brightness.dark)
-        .higherContrastFixed()
-        .monochromeSurfaces(),
-    // Direct ThemeData properties.
-    visualDensity: FlexColorScheme.comfortablePlatformDensity,
-    materialTapTargetSize: MaterialTapTargetSize.padded,
-    cupertinoOverrideTheme: const CupertinoThemeData(applyThemeToAll: true),
-  );
-
-  static ThemeData _darkSwitchThumb(ThemeData theme) => theme.copyWith(
-    switchTheme: theme.switchTheme.copyWith(
-      thumbColor: WidgetStateProperty.resolveWith((states) {
-        final color = states.contains(WidgetState.selected)
-            ? theme.colorScheme.onPrimary
-            : Colors.white;
-        return states.contains(WidgetState.disabled)
-            ? color.withValues(alpha: 0.5)
-            : color;
-      }),
-    ),
-  );
+      dividerTheme: DividerThemeData(
+        color: colors.outlineVariant,
+        thickness: 1,
+        space: 1,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: colors.surfaceContainerHigh,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(borderRadius: _large),
+        titleTextStyle: text.titleLarge!.copyWith(
+          color: colors.onSurface,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+      ),
+      popupMenuTheme: const PopupMenuThemeData(
+        shape: RoundedRectangleBorder(borderRadius: _small),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: _small),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: colors.primary,
+        foregroundColor: colors.onPrimary,
+        elevation: 2,
+        highlightElevation: 4,
+        shape: const RoundedRectangleBorder(borderRadius: _large),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          shape: smallShape,
+          minimumSize: const Size(64, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          textStyle: buttonText,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          shape: smallShape,
+          minimumSize: const Size(64, 48),
+          textStyle: buttonText,
+          side: BorderSide(color: colors.outline),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          shape: smallShape,
+          minimumSize: const Size(48, 48),
+          textStyle: buttonText,
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        shape: smallShape,
+        side: BorderSide(color: colors.outline),
+        labelStyle: text.labelLarge,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 16,
+        ),
+        labelStyle: text.bodyLarge!.copyWith(color: colors.onSurfaceVariant),
+        border: OutlineInputBorder(
+          borderRadius: _small,
+          borderSide: BorderSide(color: colors.outline),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: _small,
+          borderSide: BorderSide(color: colors.outline),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: _small,
+          borderSide: BorderSide(color: colors.primary, width: 2),
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: colors.onSurface,
+        titleTextStyle: text.bodyLarge!.copyWith(
+          color: colors.onSurface,
+          fontWeight: FontWeight.w500,
+        ),
+        subtitleTextStyle: text.bodyMedium!.copyWith(
+          color: colors.onSurfaceVariant,
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colors.primary,
+        linearTrackColor: Colors.transparent,
+      ),
+    );
+  }
 }
