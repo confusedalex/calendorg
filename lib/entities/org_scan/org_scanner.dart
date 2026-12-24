@@ -49,7 +49,7 @@ final _priorityRegex = RegExp(r'\[#([A-Z]|[0-9]{1,2})\]');
 final _lineEndRegex = RegExp(r'\r?\n');
 
 const _activeTimestamp = r'<\d{4}-\d{2}-\d{2}(?: [^<>\n]*)?>';
-const _timestampOrRange = '$_activeTimestamp(?:--$_activeTimestamp)?';
+const _timestampOrRange = '$_activeTimestamp(?:-{1,3}$_activeTimestamp)?';
 final _timestampRegex = RegExp(_timestampOrRange);
 final _planningLineRegex = RegExp(r'^\s*(?:SCHEDULED|DEADLINE|CLOSED):');
 final _planningRegex = RegExp('(SCHEDULED|DEADLINE):\\s*($_timestampOrRange)');

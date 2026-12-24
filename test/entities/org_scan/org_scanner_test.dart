@@ -145,6 +145,9 @@ void main() {
       (start: 17, markup: '<2026-10-08 Thu>'),
       (start: 41, markup: '<2026-10-09>'),
     ]);
+    expectTimestamps('* A\n<2026-10-08>-<2026-10-10>', [
+      (start: 4, markup: '<2026-10-08>-<2026-10-10>'),
+    ]);
     expectTimestamps('* A\n[2026-10-08]', []);
     expectTimestamps('* A\na < b > c', []);
     expectTimestamps('* A\n<<target>>', []);
