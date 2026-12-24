@@ -565,6 +565,18 @@ abstract class CalendorgLocalizations {
   /// **'{count, plural, =1{due tomorrow} other{due in {count} days}}'**
   String due_in_days(int count);
 
+  /// No description provided for @show_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Show done items'**
+  String get show_done;
+
+  /// No description provided for @show_done_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'In the agenda and the calendar'**
+  String get show_done_hint;
+
   /// No description provided for @time_format.
   ///
   /// In en, this message translates to:

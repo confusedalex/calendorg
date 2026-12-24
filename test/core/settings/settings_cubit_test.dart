@@ -91,6 +91,15 @@ void main() {
       expect((await reloaded()).timeFormat, TimeFormat.twentyFourHour);
     });
 
+    test('saves whether done items show', () async {
+      expect(cubit.state.showDone, isTrue);
+
+      await cubit.setShowDone(showDone: false);
+
+      expect(cubit.state.showDone, isFalse);
+      expect((await reloaded()).showDone, isFalse);
+    });
+
     test('saves the starting day', () async {
       await cubit.setStartingDay(StartingDayOfWeek.sunday);
 

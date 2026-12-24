@@ -292,6 +292,12 @@ class CalendorgLocalizationsEn extends CalendorgLocalizations {
   }
 
   @override
+  String get show_done => 'Show done items';
+
+  @override
+  String get show_done_hint => 'In the agenda and the calendar';
+
+  @override
   String get time_format => 'Time format';
 
   @override

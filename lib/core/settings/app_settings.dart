@@ -17,6 +17,7 @@ class AppSettings {
     this.todoStates = OrgTodoStatesWithIgnored.defaults,
     this.deadlineWarningDays = 14,
     this.timeFormat = TimeFormat.system,
+    this.showDone = true,
   });
 
   final ThemeMode themeMode;
@@ -25,6 +26,10 @@ class AppSettings {
   final OrgTodoStatesWithIgnored todoStates;
   final int deadlineWarningDays;
   final TimeFormat timeFormat;
+  final bool showDone;
+
+  bool isVisible(OrgEntry entry) =>
+      showDone || !todoStates.done.contains(entry.todoKeyword);
 
   Color tagColorOf(OrgEntry entry) => tagColors
       .firstWhere(
@@ -40,6 +45,7 @@ class AppSettings {
     OrgTodoStatesWithIgnored? todoStates,
     int? deadlineWarningDays,
     TimeFormat? timeFormat,
+    bool? showDone,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     startingDay: startingDay ?? this.startingDay,
@@ -47,5 +53,6 @@ class AppSettings {
     todoStates: todoStates ?? this.todoStates,
     deadlineWarningDays: deadlineWarningDays ?? this.deadlineWarningDays,
     timeFormat: timeFormat ?? this.timeFormat,
+    showDone: showDone ?? this.showDone,
   );
 }

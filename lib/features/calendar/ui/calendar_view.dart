@@ -30,9 +30,19 @@ class CalendarView extends StatelessWidget {
     final startingDay = context.select(
       (SettingsCubit cubit) => cubit.state.startingDay,
     );
-    final occurrencesByDate = context.select(
+    final allByDate = context.select(
       (CalendarCubit cubit) => cubit.state.occurrencesByDate,
     );
+    final isVisible = context.select(
+      (SettingsCubit cubit) => cubit.state.isVisible,
+    );
+    final occurrencesByDate = {
+      for (final MapEntry(:key, :value) in allByDate.entries)
+        key: [
+          for (final o in value)
+            if (isVisible(o.entry)) o,
+        ],
+    };
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final textTheme = theme.textTheme;

@@ -20,6 +20,7 @@ abstract final class PrefKeys {
   static const showSetup = PrefKey<bool>('showSetup');
   static const deadlineWarningDays = PrefKey<int>('deadlineWarningDays');
   static const timeFormat = PrefKey<String>('timeFormat');
+  static const showDone = PrefKey<bool>('showDone');
 }
 
 class PreferencesService {

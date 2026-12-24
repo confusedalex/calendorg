@@ -44,16 +44,16 @@ String orgDate(DateTime date) =>
 void main() {
   Future<void> pumpTodayPage(
     WidgetTester tester,
-    OrgFilesState state,
-  ) => tester.pumpWidget(
+    OrgFilesState state, {
+    AppSettings settings = const AppSettings(),
+  }) => tester.pumpWidget(
     RepositoryProvider<OrgFilesRepository>(
       create: (_) => MockOrgFilesRepository(),
       child: MultiBlocProvider(
         providers: [
           BlocProvider<OrgFilesCubit>(create: (_) => FakeOrgFilesCubit(state)),
           BlocProvider(
-            create: (_) =>
-                SettingsCubit(inMemoryPreferences(), const AppSettings()),
+            create: (_) => SettingsCubit(inMemoryPreferences(), settings),
           ),
         ],
         child: const MaterialApp(
@@ -146,6 +146,41 @@ void main() {
       findsOne,
     );
     expect(find.textContaining('Old task', findRichText: true), findsNothing);
+  });
+
+  testWidgets('hides done items when the setting is off', (tester) async {
+    final today = orgDate(DateTime.now());
+    final markup =
+        '* TODO Open task\nSCHEDULED: <$today>\n'
+        '* DONE Closed task\nSCHEDULED: <$today>\n';
+    final state = filesState(
+      directory: DirectoryInfo(
+        identifier: 'org',
+        persistable: true,
+        uri: 'org-uri',
+      ),
+      filePaths: {
+        FileInfo(
+          identifier: 'work',
+          persistable: true,
+          uri: 'work-uri',
+          fileName: 'work.org',
+        ),
+      },
+      entries: parseEntries(markup),
+    );
+
+    await pumpTodayPage(
+      tester,
+      state,
+      settings: const AppSettings(showDone: false),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Open task', findRichText: true), findsOne);
+    expect(
+      find.textContaining('Closed task', findRichText: true),
+      findsNothing,
+    );
   });
 
   testWidgets('shows due habits only under today', (tester) async {

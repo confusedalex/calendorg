@@ -28,8 +28,22 @@ class SettingsCubit extends Cubit<AppSettings> {
           todoStates: await _loadTodoStates(prefs),
           deadlineWarningDays: await _loadDeadlineWarningDays(prefs),
           timeFormat: await _loadTimeFormat(prefs),
+          showDone: await _loadShowDone(prefs),
         ),
       );
+
+  Future<void> setShowDone({required bool showDone}) async {
+    emit(state.copyWith(showDone: showDone));
+    await _prefs.setBool(PrefKeys.showDone, value: showDone);
+  }
+
+  static Future<bool> _loadShowDone(PreferencesService prefs) async {
+    try {
+      return await prefs.getBool(PrefKeys.showDone) ?? true;
+    } on Exception {
+      return true;
+    }
+  }
 
   Future<void> setTimeFormat(TimeFormat timeFormat) async {
     emit(state.copyWith(timeFormat: timeFormat));

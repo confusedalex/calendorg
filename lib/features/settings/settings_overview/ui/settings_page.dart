@@ -30,6 +30,9 @@ class SettingsPage extends StatelessWidget {
     final timeFormat = context.select(
       (SettingsCubit cubit) => cubit.state.timeFormat,
     );
+    final showDone = context.select(
+      (SettingsCubit cubit) => cubit.state.showDone,
+    );
     final directory = context.select(
       (OrgFilesCubit cubit) => cubit.state.directory?.fileName,
     );
@@ -73,6 +76,15 @@ class SettingsPage extends StatelessWidget {
             context: context,
             builder: (_) => const DeadlineWarningDialog(),
           ),
+        ),
+        SwitchListTile(
+          key: const Key('ShowDoneSwitch'),
+          secondary: const Icon(Icons.done_all),
+          title: Text(context.l10n.show_done),
+          subtitle: Text(context.l10n.show_done_hint),
+          value: showDone,
+          onChanged: (value) =>
+              context.read<SettingsCubit>().setShowDone(showDone: value),
         ),
         ListTile(
           leading: const Icon(Icons.check_circle_outline),

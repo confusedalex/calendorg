@@ -139,6 +139,8 @@
       "count": { "type": "int" }
     }
   },
+  "show_done": "Show done items",
+  "show_done_hint": "In the agenda and the calendar",
   "time_format": "Time format",
   "time_format_system": "Like the phone",
   "time_format_12": "12-hour (1:30 PM)",
