@@ -253,7 +253,7 @@ void main() {
   testWidgets('edit event', (tester) async {
     await pumpApp(tester);
     final dinner = find.textContaining('Dinner with Sam', findRichText: true);
-    await tester.ensureVisible(dinner);
+    await tester.scrollUntilVisible(dinner, 300);
     await tester.pumpAndSettle();
     await tester.tap(dinner);
     await tester.pumpAndSettle();
