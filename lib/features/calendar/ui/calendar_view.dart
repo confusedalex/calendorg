@@ -128,31 +128,49 @@ class CalendarView extends StatelessWidget {
           const SizedBox(height: 8),
           const Divider(),
           Expanded(
-            child: RefreshIndicator(
-              onRefresh: context.read<OrgFilesCubit>().reload,
-              child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  if (dayEvents.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(
-                        child: Text(
-                          context.l10n.no_events,
-                          style: textTheme.bodyLarge!.copyWith(
-                            color: colors.onSurfaceVariant,
+            child: GestureDetector(
+              key: const Key('DayList'),
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragEnd: (details) {
+                final velocity = details.primaryVelocity ?? 0;
+                if (velocity.abs() < 300) return;
+                context.read<CalendarCubit>().selectDate(
+                  DateTime(
+                    selectedDate.year,
+                    selectedDate.month,
+                    selectedDate.day + (velocity < 0 ? 1 : -1),
+                  ),
+                );
+              },
+              child: RefreshIndicator(
+                onRefresh: context.read<OrgFilesCubit>().reload,
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    if (dayEvents.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Text(
+                            context.l10n.no_events,
+                            style: textTheme.bodyLarge!.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
                           ),
                         ),
+                      )
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.only(top: 6, bottom: 88),
+                        sliver: SliverList.list(
+                          children: [
+                            for (final occurrence in dayEvents)
+                              EventCard(occurrence, swipeToToggle: false),
+                          ],
+                        ),
                       ),
-                    )
-                  else
-                    SliverPadding(
-                      padding: const EdgeInsets.only(top: 6, bottom: 88),
-                      sliver: SliverList.list(
-                        children: dayEvents.map(EventCard.new).toList(),
-                      ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

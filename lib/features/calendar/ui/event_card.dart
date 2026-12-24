@@ -14,7 +14,9 @@ import '../../event_view/ui/event_view.dart';
 
 class EventCard extends StatelessWidget {
   final Occurrence occurrence;
-  const EventCard(this.occurrence, {super.key});
+  final bool swipeToToggle;
+
+  const EventCard(this.occurrence, {super.key, this.swipeToToggle = true});
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +115,11 @@ class EventCard extends StatelessWidget {
       ),
     );
 
-    if (keyword == null || filesStatus != OrgFilesStatus.success) return row;
+    if (!swipeToToggle ||
+        keyword == null ||
+        filesStatus != OrgFilesStatus.success) {
+      return row;
+    }
     final todoStates = context.read<SettingsCubit>().state.todoStates;
     final target = isDone
         ? todoStates.todo.firstOrNull

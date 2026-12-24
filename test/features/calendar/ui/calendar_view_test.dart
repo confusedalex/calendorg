@@ -158,6 +158,33 @@ void main() {
         equals(CalendarFormat.twoWeeks),
       );
     });
+    testWidgets('Swiping the day list moves a day', (tester) async {
+      await pumpWidgetToTester(tester);
+      await tester.pumpAndSettle();
+
+      await tester.fling(
+        find.byKey(const Key('DayList')),
+        const Offset(-300, 0),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(calendarCubit.state.selectedDate, DateTime(2025, 5, 18));
+
+      await tester.fling(
+        find.byKey(const Key('DayList')),
+        const Offset(300, 0),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      await tester.fling(
+        find.byKey(const Key('DayList')),
+        const Offset(300, 0),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(calendarCubit.state.selectedDate, DateTime(2025, 5, 16));
+    });
+
     testWidgets('The arrows move a month', (tester) async {
       await pumpWidgetToTester(tester);
       await tester.pumpAndSettle();
