@@ -1,5 +1,7 @@
 import 'dart:math';
 
+typedef Line = ({int start, String text});
+
 class OrgHeading {
   final int level;
   final String? keyword;
@@ -23,6 +25,24 @@ class OrgHeading {
 final _levelRegex = RegExp(r'^(\*+) +');
 final _tagsRegex = RegExp(r' (:(?:[A-Za-z0-9_@#%]+:)+)\s*$');
 final _priorityRegex = RegExp(r'\[#([A-Z]|[0-9]{1,2})\]');
+final _lineEndRegex = RegExp(r'\r?\n');
+
+List<Line> splitLines(String body) {
+  var start = 0;
+
+  final newLines = _lineEndRegex.allMatches(body);
+  final lines = newLines.map((nl) {
+    final line = (start: start, text: body.substring(start, nl.start));
+    start = nl.end;
+
+    return line;
+  }).toList();
+
+  if (start < body.length) {
+    lines.add((start: start, text: body.substring(start, body.length)));
+  }
+  return lines;
+}
 
 OrgHeading? parseSection(String line, List<String> todoStates) {
   final level = _levelRegex.matchAsPrefix(line);

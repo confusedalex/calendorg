@@ -76,6 +76,27 @@ void main() {
       );
     });
   });
+  group('splitLines', () {
+    expectLines('a\nb', [(start: 0, text: 'a'), (start: 2, text: 'b')]);
+    expectLines('a\r\nb', [(start: 0, text: 'a'), (start: 3, text: 'b')]);
+    expectLines('a\n', [(start: 0, text: 'a')]);
+    expectLines('', []);
+    expectLines('a\n\nb', [
+      (start: 0, text: 'a'),
+      (start: 2, text: ''),
+      (start: 3, text: 'b'),
+    ]);
+    expectLines('\nfoo', [(start: 0, text: ''), (start: 1, text: 'foo')]);
+  });
+}
+
+void expectLines(String text, List<Line> lines) {
+  test(
+    'should split ${text.replaceAll('\r', r'\r').replaceAll('\n', r'\n')}',
+    () {
+      expect(splitLines(text), equals(lines));
+    },
+  );
 }
 
 void invalidHeadline(String markup) {
