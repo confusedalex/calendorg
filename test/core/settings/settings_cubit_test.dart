@@ -82,6 +82,15 @@ void main() {
       expect((await reloaded()).deadlineWarningDays, 3);
     });
 
+    test('saves the time format', () async {
+      expect(cubit.state.timeFormat, TimeFormat.system);
+
+      await cubit.setTimeFormat(TimeFormat.twentyFourHour);
+
+      expect(cubit.state.timeFormat, TimeFormat.twentyFourHour);
+      expect((await reloaded()).timeFormat, TimeFormat.twentyFourHour);
+    });
+
     test('saves the starting day', () async {
       await cubit.setStartingDay(StartingDayOfWeek.sunday);
 

@@ -565,6 +565,30 @@ abstract class CalendorgLocalizations {
   /// **'{count, plural, =1{due tomorrow} other{due in {count} days}}'**
   String due_in_days(int count);
 
+  /// No description provided for @time_format.
+  ///
+  /// In en, this message translates to:
+  /// **'Time format'**
+  String get time_format;
+
+  /// No description provided for @time_format_system.
+  ///
+  /// In en, this message translates to:
+  /// **'Like the phone'**
+  String get time_format_system;
+
+  /// No description provided for @time_format_12.
+  ///
+  /// In en, this message translates to:
+  /// **'12-hour (1:30 PM)'**
+  String get time_format_12;
+
+  /// No description provided for @time_format_24.
+  ///
+  /// In en, this message translates to:
+  /// **'24-hour (13:30)'**
+  String get time_format_24;
+
   /// No description provided for @deadline_warnings.
   ///
   /// In en, this message translates to:

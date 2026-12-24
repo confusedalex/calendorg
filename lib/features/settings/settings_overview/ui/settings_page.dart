@@ -13,6 +13,7 @@ import '../../debug/ui/debug_page.dart';
 import '../../starting_day/ui/starting_day_dialog.dart';
 import '../../tags/ui/tags_page.dart';
 import '../../theme/ui/theme_dialog.dart';
+import '../../time_format/ui/time_format_dialog.dart';
 import '../../todo_state/ui/todo_states_dialog.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -25,6 +26,9 @@ class SettingsPage extends StatelessWidget {
     );
     final warningDays = context.select(
       (SettingsCubit cubit) => cubit.state.deadlineWarningDays,
+    );
+    final timeFormat = context.select(
+      (SettingsCubit cubit) => cubit.state.timeFormat,
     );
     final directory = context.select(
       (OrgFilesCubit cubit) => cubit.state.directory?.fileName,
@@ -89,6 +93,15 @@ class SettingsPage extends StatelessWidget {
           }),
           onTap: () =>
               showDialog(context: context, builder: (_) => const ThemeDialog()),
+        ),
+        ListTile(
+          leading: const Icon(Icons.schedule),
+          title: Text(context.l10n.time_format),
+          subtitle: Text(timeFormatLabel(context.l10n, timeFormat)),
+          onTap: () => showDialog(
+            context: context,
+            builder: (_) => const TimeFormatDialog(),
+          ),
         ),
         _SectionHeader(context.l10n.settings_section_diagnostics),
         ListTile(

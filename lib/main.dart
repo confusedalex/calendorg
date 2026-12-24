@@ -22,6 +22,7 @@ import 'l10n/calendorg_localizations.dart';
 import 'pages/introduction_screen/ui/calendorg_introduction.dart';
 import 'shared/config/preferences_service.dart';
 import 'shared/ui/errors.dart';
+import 'shared/ui/time_format_scope.dart';
 import 'theme.dart';
 import 'util.dart';
 
@@ -81,6 +82,7 @@ class Calendorg extends StatelessWidget {
             localizationsDelegates:
                 CalendorgLocalizations.localizationsDelegates,
             supportedLocales: CalendorgLocalizations.supportedLocales,
+            builder: (_, child) => TimeFormatScope(child: child!),
             home: HomePage(showSetup: showSetup),
           );
         },

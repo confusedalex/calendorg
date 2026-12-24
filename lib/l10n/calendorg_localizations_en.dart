@@ -292,6 +292,18 @@ class CalendorgLocalizationsEn extends CalendorgLocalizations {
   }
 
   @override
+  String get time_format => 'Time format';
+
+  @override
+  String get time_format_system => 'Like the phone';
+
+  @override
+  String get time_format_12 => '12-hour (1:30 PM)';
+
+  @override
+  String get time_format_24 => '24-hour (13:30)';
+
+  @override
   String get deadline_warnings => 'Deadline warnings';
 
   @override

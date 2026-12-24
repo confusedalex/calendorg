@@ -27,8 +27,14 @@ class SettingsCubit extends Cubit<AppSettings> {
           tagColors: await _loadTagColors(prefs),
           todoStates: await _loadTodoStates(prefs),
           deadlineWarningDays: await _loadDeadlineWarningDays(prefs),
+          timeFormat: await _loadTimeFormat(prefs),
         ),
       );
+
+  Future<void> setTimeFormat(TimeFormat timeFormat) async {
+    emit(state.copyWith(timeFormat: timeFormat));
+    await _prefs.setString(PrefKeys.timeFormat, timeFormat.name);
+  }
 
   Future<void> setDeadlineWarningDays(int days) async {
     emit(state.copyWith(deadlineWarningDays: days));
@@ -112,6 +118,15 @@ class SettingsCubit extends Cubit<AppSettings> {
           StartingDayOfWeek.monday;
     } on Exception {
       return StartingDayOfWeek.monday;
+    }
+  }
+
+  static Future<TimeFormat> _loadTimeFormat(PreferencesService prefs) async {
+    try {
+      final name = await prefs.getString(PrefKeys.timeFormat);
+      return TimeFormat.values.asNameMap()[name] ?? TimeFormat.system;
+    } on Exception {
+      return TimeFormat.system;
     }
   }
 

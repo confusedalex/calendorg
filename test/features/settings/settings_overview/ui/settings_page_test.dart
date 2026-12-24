@@ -122,6 +122,7 @@ void main() {
 
       await pumpWidget(tester);
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Copy log'), 200);
       await tester.tap(find.text('Copy log'));
       await tester.pumpAndSettle();
 

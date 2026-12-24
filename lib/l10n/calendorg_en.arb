@@ -139,6 +139,10 @@
       "count": { "type": "int" }
     }
   },
+  "time_format": "Time format",
+  "time_format_system": "Like the phone",
+  "time_format_12": "12-hour (1:30 PM)",
+  "time_format_24": "24-hour (13:30)",
   "deadline_warnings": "Deadline warnings",
   "deadline_warnings_hint": "Show upcoming deadlines under Today. A delay like -3d on the deadline wins.",
   "deadline_warning_off": "Off",

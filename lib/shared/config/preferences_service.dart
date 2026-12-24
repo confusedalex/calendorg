@@ -19,6 +19,7 @@ abstract final class PrefKeys {
   static const ignoredStates = PrefKey<String>('ignoredStates');
   static const showSetup = PrefKey<bool>('showSetup');
   static const deadlineWarningDays = PrefKey<int>('deadlineWarningDays');
+  static const timeFormat = PrefKey<String>('timeFormat');
 }
 
 class PreferencesService {

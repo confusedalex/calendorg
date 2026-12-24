@@ -7,6 +7,8 @@ import '../tag_colors/tag_color.dart';
 
 const deadlineWarningChoices = [0, 3, 7, 14, 30];
 
+enum TimeFormat { system, twelveHour, twentyFourHour }
+
 class AppSettings {
   const AppSettings({
     this.themeMode = ThemeMode.system,
@@ -14,6 +16,7 @@ class AppSettings {
     this.tagColors = const [],
     this.todoStates = OrgTodoStatesWithIgnored.defaults,
     this.deadlineWarningDays = 14,
+    this.timeFormat = TimeFormat.system,
   });
 
   final ThemeMode themeMode;
@@ -21,6 +24,7 @@ class AppSettings {
   final List<TagColor> tagColors;
   final OrgTodoStatesWithIgnored todoStates;
   final int deadlineWarningDays;
+  final TimeFormat timeFormat;
 
   Color tagColorOf(OrgEntry entry) => tagColors
       .firstWhere(
@@ -35,11 +39,13 @@ class AppSettings {
     List<TagColor>? tagColors,
     OrgTodoStatesWithIgnored? todoStates,
     int? deadlineWarningDays,
+    TimeFormat? timeFormat,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     startingDay: startingDay ?? this.startingDay,
     tagColors: tagColors ?? this.tagColors,
     todoStates: todoStates ?? this.todoStates,
     deadlineWarningDays: deadlineWarningDays ?? this.deadlineWarningDays,
+    timeFormat: timeFormat ?? this.timeFormat,
   );
 }
