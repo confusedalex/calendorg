@@ -438,6 +438,9 @@ class CalendorgLocalizationsEn extends CalendorgLocalizations {
   String get settings_section_calendar => 'Calendar';
 
   @override
+  String get settings_section_agenda => 'Agenda';
+
+  @override
   String get settings_section_appearance => 'Appearance';
 
   @override

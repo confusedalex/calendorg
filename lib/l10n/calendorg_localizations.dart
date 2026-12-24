@@ -745,6 +745,12 @@ abstract class CalendorgLocalizations {
   /// **'Calendar'**
   String get settings_section_calendar;
 
+  /// No description provided for @settings_section_agenda.
+  ///
+  /// In en, this message translates to:
+  /// **'Agenda'**
+  String get settings_section_agenda;
+
   /// No description provided for @settings_section_appearance.
   ///
   /// In en, this message translates to:

@@ -217,6 +217,7 @@
   "mark_habit_done": "Mark as done",
   "settings_section_files": "Files",
   "settings_section_calendar": "Calendar",
+  "settings_section_agenda": "Agenda",
   "settings_section_appearance": "Appearance",
   "settings_section_diagnostics": "Diagnostics",
 

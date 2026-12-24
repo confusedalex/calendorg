@@ -70,6 +70,7 @@ void main() {
       await pumpWidget(tester);
 
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Theme'), 200);
       await tester.tap(find.text('Theme'));
 
       await tester.pumpAndSettle();
