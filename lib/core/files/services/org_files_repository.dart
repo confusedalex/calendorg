@@ -8,6 +8,7 @@ import '../../../entities/habit/habit_done.dart' as habit;
 import '../../../entities/org_entry/entry_edit.dart';
 import '../../../entities/org_entry/org_entry.dart';
 import '../../../entities/org_entry/org_entry_parser.dart';
+import '../../../entities/org_entry/todo_state_edit.dart';
 import '../../../entities/org_scan/org_scanner.dart' as scanner;
 import '../../../entities/todo_states/todo_states_ignored.dart';
 import '../../../shared/org_text_hash.dart';
@@ -181,14 +182,31 @@ class OrgFilesRepository {
     FileInfo fileInfo,
     OrgEntry entry,
     EntryEdit edit,
-    List<String> ignoredTodoStates,
-  ) => _editFile(
-    dirInfo,
-    fileInfo,
-    entry,
-    ignoredTodoStates,
-    (text) => applyEntryEdit(text, entry, edit),
-  );
+    List<String> ignoredTodoStates, {
+    DateTime? now,
+  }) => _editFile(dirInfo, fileInfo, entry, ignoredTodoStates, (text) {
+    final edited = applyEntryEdit(text, entry, edit) ?? text;
+    final newState = edit.newState;
+    if (newState == null) return identical(edited, text) ? null : edited;
+
+    final section = _sectionOf(edited, entry);
+    if (section == null) return identical(edited, text) ? null : edited;
+    final result = changeTodoState(
+      edited,
+      section,
+      newState.keyword,
+      now: now ?? DateTime.now(),
+      todoKeywords: todoStates.todo,
+      doneKeywords: todoStates.done,
+    );
+    return result == text ? null : result;
+  });
+
+  scanner.OrgSection? _sectionOf(String text, OrgEntry entry) => scanner
+      .readText(text, todoStates.all)
+      .firstWhereOrNull(
+        (s) => s.start + s.heading.titleStart == entry.titleRange.start,
+      );
 
   Future<List<OrgEntry>?> markHabitDone(
     DirectoryInfo dirInfo,
@@ -197,11 +215,7 @@ class OrgFilesRepository {
     List<String> ignoredTodoStates,
     DateTime now,
   ) => _editFile(dirInfo, fileInfo, entry, ignoredTodoStates, (text) {
-    final section = scanner
-        .readText(text, todoStates.all)
-        .firstWhereOrNull(
-          (s) => s.start + s.heading.titleStart == entry.titleRange.start,
-        );
+    final section = _sectionOf(text, entry);
     if (section == null) return null;
     return habit.markHabitDone(
       text,

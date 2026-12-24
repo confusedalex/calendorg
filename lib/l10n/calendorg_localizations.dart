@@ -379,6 +379,24 @@ abstract class CalendorgLocalizations {
   /// **'TODO state name'**
   String get todo_state_name;
 
+  /// No description provided for @todo_state_none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get todo_state_none;
+
+  /// No description provided for @mark_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get mark_done;
+
+  /// No description provided for @mark_todo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done'**
+  String get mark_todo;
+
   /// No description provided for @todo_status_todo.
   ///
   /// In en, this message translates to:

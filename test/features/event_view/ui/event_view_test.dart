@@ -1,5 +1,6 @@
 import 'package:calendorg/core/files/cubit/org_files_cubit.dart';
 import 'package:calendorg/entities/org_entry/entry_edit.dart';
+import 'package:calendorg/entities/todo_states/todo_states_ignored.dart';
 import 'package:calendorg/features/date_picker/ui/date_picker.dart';
 import 'package:calendorg/features/event_view/ui/event_view.dart';
 import 'package:calendorg/l10n/calendorg_localizations.dart';
@@ -31,6 +32,15 @@ void main() {
   setUp(() {
     orgFilesCubit = MockOrgFilesCubit();
     when(() => orgFilesCubit.stream).thenAnswer((_) => const Stream.empty());
+    when(() => orgFilesCubit.state).thenReturn(
+      OrgFilesState(
+        directory: null,
+        status: OrgFilesStatus.success,
+        filePaths: const {},
+        todoStates: OrgTodoStatesWithIgnored.defaults,
+        entries: const [],
+      ),
+    );
     when(() => orgFilesCubit.applyEdit(any(), any())).thenAnswer((_) async {});
   });
 
@@ -106,6 +116,23 @@ void main() {
         expect(edit.newTitle, 'History exam');
         expect(edit.newTimestamp, isNull);
         expect(find.byType(EventView), findsNothing);
+      });
+
+      testWidgets('saves a new TODO state', (tester) async {
+        await openEventView(tester);
+
+        await tester.tap(find.byKey(const Key('StateDONE')));
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('SaveButton')));
+        await tester.pumpAndSettle();
+
+        final edit =
+            verify(
+                  () => orgFilesCubit.applyEdit(entry, captureAny()),
+                ).captured.single
+                as EntryEdit;
+        expect(edit.newState, (keyword: 'DONE'));
+        expect(edit.newTitle, isNull);
       });
 
       testWidgets('does not save without changes', (tester) async {

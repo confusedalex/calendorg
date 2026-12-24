@@ -170,6 +170,15 @@ class CalendorgLocalizationsEn extends CalendorgLocalizations {
   String get todo_state_name => 'TODO state name';
 
   @override
+  String get todo_state_none => 'None';
+
+  @override
+  String get mark_done => 'Done';
+
+  @override
+  String get mark_todo => 'Not done';
+
+  @override
   String get todo_status_todo => 'Todo';
 
   @override

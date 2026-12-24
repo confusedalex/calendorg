@@ -149,6 +149,21 @@ void main() {
     expect(result, markup.replaceFirst('TODO Exam', 'TODO Final exam'));
   });
 
+  test('a title and a state change are written together', () async {
+    final result = await applyEdit(
+      'Exam',
+      (_) =>
+          const EntryEdit(newTitle: 'Final exam', newState: (keyword: 'DONE')),
+    );
+
+    expect(result, contains('* DONE Final exam'));
+    expect(result, contains('CLOSED: ['));
+    expect(
+      result!.split('\n').where((l) => l.contains('CLOSED')),
+      hasLength(1),
+    );
+  });
+
   test('a scheduled edit changes only the scheduled timestamp', () async {
     final result = await applyEdit(
       'Exam',

@@ -3,7 +3,10 @@ import 'package:calendorg/core/files/services/org_files_repository.dart';
 import 'package:calendorg/core/tag_colors/tag_color.dart';
 import 'package:calendorg/core/settings/app_settings.dart';
 import 'package:calendorg/core/settings/settings_cubit.dart';
+import 'package:calendorg/entities/occurrence/occurrence.dart';
 import 'package:calendorg/entities/occurrence/occurrence_generator.dart';
+import 'package:calendorg/entities/org_entry/entry_edit.dart';
+import 'package:calendorg/entities/org_entry/org_entry.dart';
 import 'package:calendorg/entities/todo_states/todo_states_ignored.dart';
 import 'package:calendorg/features/calendar/ui/event_card.dart';
 import 'package:calendorg/features/event_view/ui/event_view.dart';
@@ -41,6 +44,7 @@ void main() {
     dynamic tester, {
     List<BlocProvider<dynamic>>? extraProviders,
     OrgFilesCubit? customOrgFilesCubit,
+    Occurrence? shown,
   }) async {
     final settingsCubit = SettingsCubit(
       inMemoryPreferences(),
@@ -58,7 +62,7 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: CalendorgLocalizations.localizationsDelegates,
           supportedLocales: CalendorgLocalizations.supportedLocales,
-          home: Scaffold(body: EventCard(occurrence)),
+          home: Scaffold(body: EventCard(shown ?? occurrence)),
         ),
       ),
     );
@@ -98,6 +102,33 @@ void main() {
         expect(find.text(occurrence.timestamp.toMarkup()), findsNothing);
       });
     });
+    testWidgets('swiping a TODO marks it done', (tester) async {
+      final task = parseEntries('* TODO Call mom\n<2025-05-05>\n').first;
+      final cubit = FakeOrgFilesCubit();
+      await initWidget(
+        tester,
+        customOrgFilesCubit: cubit,
+        shown: Occurrence(
+          entry: task,
+          date: DateTime(2025, 5, 5),
+          kind: OccurrenceKind.timestamp,
+          timestamp: task.timestamps.first,
+        ),
+      );
+
+      await tester.drag(find.byType(EventCard), const Offset(400, 0));
+      await tester.pumpAndSettle();
+
+      expect(cubit.edits.single.newState, (keyword: 'DONE'));
+      expect(find.byType(EventCard), findsOneWidget);
+    });
+
+    testWidgets('a heading without a keyword cannot be swiped', (tester) async {
+      await initWidget(tester);
+
+      expect(find.byType(Dismissible), findsNothing);
+    });
+
     testWidgets('EventCard tap will open EventView', (tester) async {
       await initWidget(tester);
 
@@ -114,6 +145,12 @@ class MockFileInfo extends Mock implements FileInfo {}
 class MockOrgFilesRepository extends Mock implements OrgFilesRepository {}
 
 class FakeOrgFilesCubit extends OrgFilesCubit {
+  final edits = <EntryEdit>[];
+
+  @override
+  Future<void> applyEdit(OrgEntry entry, EntryEdit edit) async =>
+      edits.add(edit);
+
   FakeOrgFilesCubit() : super(MockOrgFilesRepository()) {
     emit(
       OrgFilesState(

@@ -6,6 +6,7 @@ import 'package:table_calendar/table_calendar.dart' show isSameDay;
 import '../../../core/files/cubit/org_files_cubit.dart';
 import '../../../core/settings/settings_cubit.dart';
 import '../../../entities/occurrence/occurrence.dart';
+import '../../../entities/org_entry/entry_edit.dart';
 import '../../../shared/ui/errors.dart';
 import '../../../shared/ui/timestamp_format.dart';
 import '../../../util.dart';
@@ -33,7 +34,7 @@ class EventCard extends StatelessWidget {
     final textTheme = theme.textTheme;
     final muted = colors.onSurfaceVariant;
 
-    return InkWell(
+    final row = InkWell(
       onTap: () async {
         switch (filesStatus) {
           case OrgFilesStatus.loading:
@@ -110,6 +111,49 @@ class EventCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+
+    if (keyword == null || filesStatus != OrgFilesStatus.success) return row;
+    final todoStates = context.read<SettingsCubit>().state.todoStates;
+    final target = isDone
+        ? todoStates.todo.firstOrNull
+        : todoStates.done.firstOrNull;
+    if (target == null) return row;
+
+    return Dismissible(
+      key: ValueKey(('EventSwipe', entry, occurrence.date, occurrence.kind)),
+      direction: DismissDirection.startToEnd,
+      dismissThresholds: const {DismissDirection.startToEnd: 0.3},
+      background: ColoredBox(
+        color: isDone ? colors.surfaceContainerHighest : colors.primary,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Row(
+            spacing: 10,
+            children: [
+              Icon(
+                isDone ? Icons.undo : Icons.check,
+                color: isDone ? colors.onSurface : colors.onPrimary,
+              ),
+              Text(
+                isDone ? context.l10n.mark_todo : context.l10n.mark_done,
+                style: textTheme.titleMedium!.copyWith(
+                  color: isDone ? colors.onSurface : colors.onPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      confirmDismiss: (_) async {
+        await context.read<OrgFilesCubit>().applyEdit(
+          entry,
+          EntryEdit(newState: (keyword: target)),
+        );
+        return false;
+      },
+      child: row,
     );
   }
 }

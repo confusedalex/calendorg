@@ -6,10 +6,17 @@ class EntryEdit {
   final String? newTitle;
   final OrgTimestamp? oldTimestamp;
   final OrgTimestamp? newTimestamp;
+  final ({String? keyword})? newState;
 
-  const EntryEdit({this.newTitle, this.oldTimestamp, this.newTimestamp});
+  const EntryEdit({
+    this.newTitle,
+    this.oldTimestamp,
+    this.newTimestamp,
+    this.newState,
+  });
 
-  bool get isEmpty => newTitle == null && newTimestamp == null;
+  bool get isEmpty =>
+      newTitle == null && newTimestamp == null && newState == null;
 }
 
 final _whitespaceRegex = RegExp(r'\s+');
