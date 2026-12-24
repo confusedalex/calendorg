@@ -3,6 +3,7 @@
 
   "nav_agenda": "Agenda",
   "nav_calendar": "Calendar",
+  "nav_habits": "Habits",
   "nav_settings": "Settings",
 
   "add": "Add",
@@ -111,6 +112,8 @@
       "count": { "type": "int" }
     }
   },
+  "no_habits": "No habits yet. A repeating SCHEDULED heading with the property :STYLE: habit shows up here.",
+  "mark_habit_done": "Mark as done",
   "settings_section_files": "Files",
   "settings_section_calendar": "Calendar",
   "settings_section_appearance": "Appearance",

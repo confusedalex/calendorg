@@ -15,6 +15,7 @@ import 'core/todo_states_listener.dart';
 import 'features/calendar/ui/calendar_page.dart';
 import 'features/diff_view/model/diff_view_cubit.dart';
 import 'features/diff_view/ui/diff_view_page.dart';
+import 'features/habits/ui/habits_page.dart';
 import 'features/settings/settings_overview/ui/settings_page.dart';
 import 'features/today_page/ui/today_page.dart';
 import 'l10n/calendorg_localizations.dart';
@@ -139,6 +140,7 @@ class _HomePageState extends State<HomePage> {
       if (widget.showDebugTab) const DiffViewPage(),
       const TodayPage(),
       CalendarPage(DateTime.now()),
+      const HabitsPage(),
       const SettingsPage(),
     ];
     return BlocConsumer<OrgFilesCubit, OrgFilesState>(
@@ -173,6 +175,11 @@ class _HomePageState extends State<HomePage> {
                     icon: const Icon(Icons.calendar_month_outlined),
                     selectedIcon: const Icon(Icons.calendar_month),
                     label: context.l10n.nav_calendar,
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.event_repeat_outlined),
+                    selectedIcon: const Icon(Icons.event_repeat),
+                    label: context.l10n.nav_habits,
                   ),
                   NavigationDestination(
                     icon: const Icon(Icons.settings_outlined),

@@ -109,6 +109,12 @@ abstract class CalendorgLocalizations {
   /// **'Calendar'**
   String get nav_calendar;
 
+  /// No description provided for @nav_habits.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits'**
+  String get nav_habits;
+
   /// No description provided for @nav_settings.
   ///
   /// In en, this message translates to:
@@ -516,6 +522,18 @@ abstract class CalendorgLocalizations {
   /// In en, this message translates to:
   /// **'Nothing planned for the next {count} days'**
   String no_upcoming_events(int count);
+
+  /// No description provided for @no_habits.
+  ///
+  /// In en, this message translates to:
+  /// **'No habits yet. A repeating SCHEDULED heading with the property :STYLE: habit shows up here.'**
+  String get no_habits;
+
+  /// No description provided for @mark_habit_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as done'**
+  String get mark_habit_done;
 
   /// No description provided for @settings_section_files.
   ///

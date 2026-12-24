@@ -15,6 +15,9 @@ class CalendorgLocalizationsEn extends CalendorgLocalizations {
   String get nav_calendar => 'Calendar';
 
   @override
+  String get nav_habits => 'Habits';
+
+  @override
   String get nav_settings => 'Settings';
 
   @override
@@ -240,6 +243,13 @@ class CalendorgLocalizationsEn extends CalendorgLocalizations {
   String no_upcoming_events(int count) {
     return 'Nothing planned for the next $count days';
   }
+
+  @override
+  String get no_habits =>
+      'No habits yet. A repeating SCHEDULED heading with the property :STYLE: habit shows up here.';
+
+  @override
+  String get mark_habit_done => 'Mark as done';
 
   @override
   String get settings_section_files => 'Files';
