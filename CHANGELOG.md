@@ -1,4 +1,8 @@
 # Changelog
+## 1.9.0 - 2026-12-25
+### Changed
+- Switched to a custom parser
+- Overhauled the UI
 ## 1.8.1 - 2026-10-08
 ### Fixed
 - Remove 'create file' button which didn't work and is useless
