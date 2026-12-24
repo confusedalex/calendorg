@@ -22,10 +22,55 @@ class OrgHeading {
   });
 }
 
+class OrgSection {
+  final OrgHeading heading;
+  final int start;
+  final int end;
+  final List<Line> lines;
+
+  OrgSection({
+    required this.heading,
+    required this.start,
+    required this.end,
+    required this.lines,
+  });
+}
+
 final _levelRegex = RegExp(r'^(\*+) +');
 final _tagsRegex = RegExp(r' (:(?:[A-Za-z0-9_@#%]+:)+)\s*$');
 final _priorityRegex = RegExp(r'\[#([A-Z]|[0-9]{1,2})\]');
 final _lineEndRegex = RegExp(r'\r?\n');
+
+List<OrgSection> readText(String text, List<String> todoStates) {
+  final sections = <OrgSection>[];
+
+  OrgHeading? heading;
+  var start = 0;
+  var lines = <Line>[];
+
+  void finishSection(int end) {
+    final current = heading;
+    if (current == null) return;
+    sections.add(
+      OrgSection(heading: current, start: start, end: end, lines: lines),
+    );
+  }
+
+  for (final line in splitLines(text)) {
+    final lineHeading = parseSection(line.text, todoStates);
+    if (lineHeading != null) {
+      finishSection(line.start);
+      heading = lineHeading;
+      start = line.start;
+      lines = [];
+    } else if (heading != null) {
+      lines.add(line);
+    }
+  }
+  finishSection(text.length);
+
+  return sections;
+}
 
 List<Line> splitLines(String body) {
   var start = 0;

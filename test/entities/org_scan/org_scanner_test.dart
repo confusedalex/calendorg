@@ -88,6 +88,47 @@ void main() {
     ]);
     expectLines('\nfoo', [(start: 0, text: ''), (start: 1, text: 'foo')]);
   });
+  group('readText', () {
+    test('finds no sections without headlines', () {
+      expect(readText('', todoStates), isEmpty);
+      expect(readText('just text\nmore text', todoStates), isEmpty);
+    });
+
+    test('ignores text before the first headline', () {
+      const text = 'intro\n* A\nbody\n* B';
+      final sections = readText(text, todoStates);
+
+      expect(sections.map((s) => s.heading.title), ['A', 'B']);
+      expect(sections.first.lines, [(start: 10, text: 'body')]);
+      expect(sections.last.lines, isEmpty);
+    });
+
+    test('start and end cover each section', () {
+      const text = 'intro\n* A\nbody\n* B';
+      final sections = readText(text, todoStates);
+
+      expect(sections.first.start, 6);
+      expect(sections.first.end, 15);
+      expect(sections.last.end, text.length);
+      expect(
+        sections.map((s) => text.substring(s.start, s.end)),
+        ['* A\nbody\n', '* B'],
+      );
+    });
+
+    test('keeps sub-headings as their own sections', () {
+      final sections = readText('* A\n** B\n* C', todoStates);
+
+      expect(sections.map((s) => s.heading.level), [1, 2, 1]);
+    });
+
+    test('a headline at the end has no body lines', () {
+      final sections = readText('* A\n', todoStates);
+
+      expect(sections.single.lines, isEmpty);
+      expect(sections.single.end, 4);
+    });
+  });
 }
 
 void expectLines(String text, List<Line> lines) {
