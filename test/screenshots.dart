@@ -153,6 +153,13 @@ Future<void> _loadFonts() async {
     if (name.startsWith('Roboto-')) roboto.addFont(read(name));
   }
   await roboto.load();
+  final inter = FontLoader('Inter');
+  for (final file in Directory('assets/fonts').listSync().whereType<File>()) {
+    if (file.path.endsWith('.ttf')) {
+      inter.addFont(file.readAsBytes().then(ByteData.sublistView));
+    }
+  }
+  await inter.load();
   await (FontLoader(
     'MaterialIcons',
   )..addFont(read('MaterialIcons-Regular.otf'))).load();

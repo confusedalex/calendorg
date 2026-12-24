@@ -43,7 +43,7 @@ abstract final class AppTheme {
   static const _large = BorderRadius.all(Radius.circular(16));
 
   static ThemeData _build(ColorScheme colors) {
-    final base = ThemeData(colorScheme: colors);
+    final base = ThemeData(colorScheme: colors, fontFamily: 'Inter');
     final text = Typography.englishLike2021.merge(base.textTheme);
     const smallShape = RoundedRectangleBorder(borderRadius: _small);
     final buttonText = text.labelLarge!.copyWith(

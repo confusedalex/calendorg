@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:file_picker_writable/file_picker_writable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'core/files/cubit/org_files_cubit.dart';
@@ -29,6 +30,12 @@ import 'util.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   setUpLogging();
+  LicenseRegistry.addLicense(() async* {
+    final license = await rootBundle.loadString(
+      'assets/fonts/Inter-LICENSE.txt',
+    );
+    yield LicenseEntryWithLineBreaks(['Inter'], license);
+  });
 
   final preferences = PreferencesService();
   final settingsCubit = await SettingsCubit.load(preferences);
