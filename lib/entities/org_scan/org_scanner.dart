@@ -6,6 +6,7 @@ typedef FoundTimestamp = ({int start, String markup});
 class OrgHeading {
   final int level;
   final String? keyword;
+  final int keywordStart;
   final String title;
   final int titleStart;
   final int titleEnd;
@@ -15,6 +16,7 @@ class OrgHeading {
   OrgHeading({
     required this.level,
     required this.keyword,
+    required this.keywordStart,
     required this.title,
     required this.tags,
     required this.titleStart,
@@ -31,6 +33,8 @@ class OrgSection {
   final List<FoundTimestamp> timestamps;
   final FoundTimestamp? scheduled;
   final FoundTimestamp? deadline;
+  final Line? planningLine;
+  final OrgPropertyDrawer? properties;
 
   OrgSection({
     required this.heading,
@@ -40,6 +44,24 @@ class OrgSection {
     required this.timestamps,
     required this.scheduled,
     required this.deadline,
+    required this.planningLine,
+    required this.properties,
+  });
+
+  String? property(String key) => properties?.values[key.toUpperCase()];
+}
+
+class OrgPropertyDrawer {
+  final Line start;
+  final Line end;
+  final Map<String, Line> lines;
+  final Map<String, String> values;
+
+  OrgPropertyDrawer({
+    required this.start,
+    required this.end,
+    required this.lines,
+    required this.values,
   });
 }
 
@@ -59,6 +81,11 @@ final _drawerStartRegex = RegExp(
   caseSensitive: false,
 );
 final _drawerEndRegex = RegExp(r'^\s*:END:\s*$', caseSensitive: false);
+final _propertiesStartRegex = RegExp(
+  r'^\s*:PROPERTIES:\s*$',
+  caseSensitive: false,
+);
+final _propertyRegex = RegExp(r'^\s*:([^\s:]+?)\+?:(?:\s+(.*?))?\s*$');
 final _verbatimBlockStartRegex = RegExp(
   r'^\s*#\+begin_(src|example|export|comment)(?:\s|$)',
   caseSensitive: false,
@@ -93,6 +120,10 @@ List<OrgSection> readText(String text, List<String> todoStates) {
         timestamps: _findTimestamps(current, start, bodyLines),
         scheduled: scheduled,
         deadline: deadline,
+        planningLine: planningLine,
+        properties: _findProperties(
+          lines.sublist(planningLine == null ? 0 : 1),
+        ),
       ),
     );
   }
@@ -111,6 +142,31 @@ List<OrgSection> readText(String text, List<String> todoStates) {
   finishSection(text.length);
 
   return sections;
+}
+
+OrgPropertyDrawer? _findProperties(List<Line> lines) {
+  if (lines.isEmpty || !_propertiesStartRegex.hasMatch(lines.first.text)) {
+    return null;
+  }
+  final endIndex = lines.indexWhere((l) => _drawerEndRegex.hasMatch(l.text));
+  if (endIndex == -1) return null;
+
+  final propertyLines = <String, Line>{};
+  final values = <String, String>{};
+  for (final line in lines.sublist(1, endIndex)) {
+    final match = _propertyRegex.firstMatch(line.text);
+    if (match == null) continue;
+    final key = match.group(1)!.toUpperCase();
+    propertyLines[key] = line;
+    values[key] = match.group(2) ?? '';
+  }
+
+  return OrgPropertyDrawer(
+    start: lines.first,
+    end: lines[endIndex],
+    lines: propertyLines,
+    values: values,
+  );
 }
 
 List<Line> _contentLines(List<Line> lines) {
@@ -252,6 +308,7 @@ OrgHeading? parseSection(String line, List<String> todoStates) {
   return OrgHeading(
     level: level.group(1)!.length,
     keyword: keyword,
+    keywordStart: level.end,
     title: title,
     titleStart: titleStart,
     titleEnd: titleEnd,

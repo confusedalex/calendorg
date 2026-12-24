@@ -207,6 +207,54 @@ void main() {
       ]);
     });
   });
+  group('properties', () {
+    test('reads the property drawer after the headline', () {
+      const text =
+          '* A\n:PROPERTIES:\n:STYLE:    habit\n:Last_Repeat: [2026-01-01]\n'
+          ':EMPTY:\n:END:';
+      final section = readText(text, todoStates).single;
+
+      expect(section.property('style'), 'habit');
+      expect(section.property('LAST_REPEAT'), '[2026-01-01]');
+      expect(section.property('EMPTY'), '');
+      expect(section.properties!.start.text, ':PROPERTIES:');
+      expect(section.properties!.end.text, ':END:');
+      expect(section.properties!.lines['STYLE']!.start, 17);
+    });
+
+    test('reads the property drawer after the planning line', () {
+      const text =
+          '* A\nSCHEDULED: <2026-01-01 Thu .+1d>\n'
+          '  :PROPERTIES:\n  :STYLE: habit\n  :END:';
+      final section = readText(text, todoStates).single;
+
+      expect(section.planningLine!.text, 'SCHEDULED: <2026-01-01 Thu .+1d>');
+      expect(section.property('STYLE'), 'habit');
+    });
+
+    test('ignores a property drawer further down', () {
+      const text = '* A\ntext\n:PROPERTIES:\n:STYLE: habit\n:END:';
+
+      expect(readText(text, todoStates).single.properties, isNull);
+    });
+
+    test('ignores an unclosed property drawer', () {
+      const text = '* A\n:PROPERTIES:\n:STYLE: habit';
+
+      expect(readText(text, todoStates).single.properties, isNull);
+    });
+
+    test('accepts an appending property', () {
+      const text = '* A\n:PROPERTIES:\n:STYLE+: habit\n:END:';
+
+      expect(readText(text, todoStates).single.property('STYLE'), 'habit');
+    });
+
+    test('knows where the keyword starts', () {
+      expect(parseSection('** TODO Call', todoStates)!.keywordStart, 3);
+      expect(parseSection('*   Call', todoStates)!.keywordStart, 4);
+    });
+  });
   group('planning', () {
     expectPlanning(
       '* A\nSCHEDULED: <2026-10-08>',
