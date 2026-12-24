@@ -268,6 +268,39 @@ void main() {
         expect(cubit.state.problem, isNull);
         expect(await problems, contains(isA<FileChangedOnDisk>()));
       });
+
+      test('markHabitDone shows the entries the repository wrote', () async {
+        final repository = MockOrgFilesRepository();
+        final cubit = await cubitWithFile(repository);
+        final written = parseEntries(
+          '* Exam\n<2026-05-03>\n',
+          fileHash: 'written-hash',
+        );
+        when(
+          () => repository.markHabitDone(any(), any(), any(), any(), any()),
+        ).thenAnswer((_) async => written);
+
+        await cubit.markHabitDone(entry);
+
+        expect(cubit.state.entries, written);
+        expect(cubit.state.status, OrgFilesStatus.success);
+        verify(() => repository.cacheOrgEntries(written, any())).called(1);
+      });
+
+      test('markHabitDone reports a failed save', () async {
+        final repository = MockOrgFilesRepository();
+        final cubit = await cubitWithFile(repository);
+        when(
+          () => repository.markHabitDone(any(), any(), any(), any(), any()),
+        ).thenThrow(Exception('disk full'));
+
+        final problems = cubit.stream.map((s) => s.problem).toList();
+        await cubit.markHabitDone(entry);
+        await cubit.close();
+
+        expect(cubit.state.status, OrgFilesStatus.success);
+        expect(await problems, contains(isA<SaveFailed>()));
+      });
     });
     group('reload()', () {
       final oldEntry = parseEntries('* Exam\n<2026-05-01>\n').single;

@@ -1,11 +1,14 @@
 import 'dart:io';
 
+import 'package:collection/collection.dart';
 import 'package:file_picker_writable/file_picker_writable.dart';
 import 'package:logging/logging.dart';
 
+import '../../../entities/habit/habit_done.dart' as habit;
 import '../../../entities/org_entry/entry_edit.dart';
 import '../../../entities/org_entry/org_entry.dart';
 import '../../../entities/org_entry/org_entry_parser.dart';
+import '../../../entities/org_scan/org_scanner.dart' as scanner;
 import '../../../entities/todo_states/todo_states_ignored.dart';
 import '../../../shared/org_text_hash.dart';
 import '../org_files_problem.dart';
@@ -179,6 +182,42 @@ class OrgFilesRepository {
     OrgEntry entry,
     EntryEdit edit,
     List<String> ignoredTodoStates,
+  ) => _editFile(
+    dirInfo,
+    fileInfo,
+    entry,
+    ignoredTodoStates,
+    (text) => applyEntryEdit(text, entry, edit),
+  );
+
+  Future<List<OrgEntry>?> markHabitDone(
+    DirectoryInfo dirInfo,
+    FileInfo fileInfo,
+    OrgEntry entry,
+    List<String> ignoredTodoStates,
+    DateTime now,
+  ) => _editFile(dirInfo, fileInfo, entry, ignoredTodoStates, (text) {
+    final section = scanner
+        .readText(text, todoStates.all)
+        .firstWhereOrNull(
+          (s) => s.start + s.heading.titleStart == entry.titleRange.start,
+        );
+    if (section == null) return null;
+    return habit.markHabitDone(
+      text,
+      section,
+      now: now,
+      todoKeywords: todoStates.todo,
+      doneKeywords: todoStates.done,
+    );
+  });
+
+  Future<List<OrgEntry>?> _editFile(
+    DirectoryInfo dirInfo,
+    FileInfo fileInfo,
+    OrgEntry entry,
+    List<String> ignoredTodoStates,
+    String? Function(String text) edit,
   ) async {
     final fileName = fileInfo.fileName;
     if (fileName == null) return null;
@@ -192,7 +231,7 @@ class OrgFilesRepository {
       throw FileChangedOnDisk(_parse(fileName, text, ignored));
     }
 
-    final newText = applyEntryEdit(text, entry, edit);
+    final newText = edit(text);
     if (newText == null) return null;
     await _writeText(resolved.identifier, newText);
 

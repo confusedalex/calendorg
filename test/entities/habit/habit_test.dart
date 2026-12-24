@@ -7,32 +7,34 @@ final today = DateTime(2026, 12, 24);
 
 OrgHabit? habitOf(String markup) => OrgHabit.of(parseEntries(markup).single);
 
-String habitMarkup(String scheduled, [List<String> doneDays = const []]) =>
-    [
-      '* TODO Habit',
-      'SCHEDULED: <$scheduled>',
-      ':PROPERTIES:',
-      ':STYLE:    habit',
-      ':END:',
-      ':LOGBOOK:',
-      for (final day in doneDays.reversed)
-        '- State "DONE"       from "TODO"       [$day 08:00]',
-      ':END:',
-    ].join('\n');
+String habitMarkup(String scheduled, [List<String> doneDays = const []]) => [
+  '* TODO Habit',
+  'SCHEDULED: <$scheduled>',
+  ':PROPERTIES:',
+  ':STYLE:    habit',
+  ':END:',
+  ':LOGBOOK:',
+  for (final day in doneDays.reversed)
+    '- State "DONE"       from "TODO"       [$day 08:00]',
+  ':END:',
+].join('\n');
 
 List<String> repeat(int count, String day) => List.filled(count, day);
 
 void main() {
   group('habitDoneDates', () {
     test('reads DONE state changes and closing notes', () {
-      final dates = habitDoneDates([
-        '- State "DONE"       from "TODO"       [2026-12-22 Tue 08:00]',
-        '  - State "DONE"       from "NEXT"       [2026-12-20 Sun]',
-        '- CLOSING NOTE [2026-12-18 Fri 09:00]',
-        '- State "WAIT"       from "TODO"       [2026-12-17 Thu]',
-        '- Note taken on [2026-12-16 Wed]',
-        'State "DONE" from "TODO" [2026-12-15 Tue]',
-      ], ['DONE']);
+      final dates = habitDoneDates(
+        [
+          '- State "DONE"       from "TODO"       [2026-12-22 Tue 08:00]',
+          '  - State "DONE"       from "NEXT"       [2026-12-20 Sun]',
+          '- CLOSING NOTE [2026-12-18 Fri 09:00]',
+          '- State "WAIT"       from "TODO"       [2026-12-17 Thu]',
+          '- Note taken on [2026-12-16 Wed]',
+          'State "DONE" from "TODO" [2026-12-15 Tue]',
+        ],
+        ['DONE'],
+      );
 
       expect(dates, [
         DateTime(2026, 12, 22),
@@ -42,18 +44,22 @@ void main() {
     });
 
     test('uses every done keyword', () {
-      final dates = habitDoneDates([
-        '- State "CANCELLED"  from "TODO"       [2026-12-22 Tue]',
-        '- State "DONE"       from "TODO"       [2026-12-21 Mon]',
-      ], ['DONE', 'CANCELLED']);
+      final dates = habitDoneDates(
+        [
+          '- State "CANCELLED"  from "TODO"       [2026-12-22 Tue]',
+          '- State "DONE"       from "TODO"       [2026-12-21 Mon]',
+        ],
+        ['DONE', 'CANCELLED'],
+      );
 
       expect(dates, hasLength(2));
     });
 
     test('takes the last timestamp on the line', () {
-      final dates = habitDoneDates([
-        '- State "DONE"       from "TODO"  [2026-01-01] [2026-12-22 Tue]',
-      ], ['DONE']);
+      final dates = habitDoneDates(
+        ['- State "DONE"       from "TODO"  [2026-01-01] [2026-12-22 Tue]'],
+        ['DONE'],
+      );
 
       expect(dates, [DateTime(2026, 12, 22)]);
     });

@@ -376,6 +376,65 @@ void main() {
     expect(written, '* Doc\n<2026-10-05 Mon>\n');
   });
 
+  group('habits', () {
+    const habit = '''
+* Intro
+<2026-12-01 Tue>
+* TODO Run :sport:
+SCHEDULED: <2026-12-22 Tue .+2d>
+:PROPERTIES:
+:STYLE:    habit
+:END:
+* Other
+''';
+    final now = DateTime(2026, 12, 24, 10, 30);
+
+    OrgEntry runEntry() => parseEntries(
+      habit,
+      fileHash: orgTextHash(habit),
+    ).firstWhere((e) => e.title == 'Run');
+
+    test('marking a habit done writes the repeat into the file', () async {
+      source = habit;
+
+      final entries = await repository.markHabitDone(
+        dirInfo,
+        fileInfo,
+        runEntry(),
+        [],
+        now,
+      );
+
+      expect(written, '''
+* Intro
+<2026-12-01 Tue>
+* TODO Run :sport:
+SCHEDULED: <2026-12-26 Sat .+2d>
+:PROPERTIES:
+:STYLE:    habit
+:LAST_REPEAT: [2026-12-24 Thu 10:30]
+:END:
+:LOGBOOK:
+- State "DONE"       from "TODO"       [2026-12-24 Thu 10:30]
+:END:
+* Other
+''');
+      final run = entries!.firstWhere((e) => e.title == 'Run');
+      expect(run.habitDoneDates, [DateTime(2026, 12, 24)]);
+      expect(run.fileHash, orgTextHash(written!));
+    });
+
+    test('marking a habit done with a stale hash writes nothing', () async {
+      source = '$habit* Added outside\n';
+
+      await expectLater(
+        repository.markHabitDone(dirInfo, fileInfo, runEntry(), [], now),
+        throwsA(isA<FileChangedOnDisk>()),
+      );
+      expect(written, isNull);
+    });
+  });
+
   group('file changed on disk', () {
     const onDisk =
         '* Exam\n<2026-05-01 Fri>\n* Added outside\n<2026-05-02 Sat>\n';
