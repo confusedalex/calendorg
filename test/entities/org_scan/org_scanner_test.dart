@@ -153,6 +153,57 @@ void main() {
       (start: 4, markup: '<2026-10-08>'),
     ]);
   });
+  group('ignored lines', () {
+    expectTimestamps('* A\n# <2026-10-01>\n#\n#+CAPTION: <2026-10-02>', []);
+    expectTimestamps('* A\n: <2026-10-03>\n  : <2026-10-04>', []);
+    expectTimestamps('* A\n#hashtag <2026-10-05>', [
+      (start: 13, markup: '<2026-10-05>'),
+    ]);
+    expectTimestamps('* A\n:not fixed width <2026-10-06>', [
+      (start: 21, markup: '<2026-10-06>'),
+    ]);
+  });
+  group('drawers and blocks', () {
+    expectTimestamps(
+      '* A\n:PROPERTIES:\n:CREATED: <2026-10-01>\n:END:\n<2026-10-02>',
+      [(start: 46, markup: '<2026-10-02>')],
+    );
+    expectTimestamps(
+      '* A\n  :LOGBOOK:\n  - Note <2026-10-01>\n  :end:\n<2026-10-02>',
+      [(start: 46, markup: '<2026-10-02>')],
+    );
+    expectTimestamps(
+      '* A\n#+begin_src org\n<2026-10-01>\n#+end_src\n<2026-10-02>',
+      [(start: 43, markup: '<2026-10-02>')],
+    );
+    expectTimestamps('* A\n#+BEGIN_EXAMPLE\n<2026-10-01>\n#+END_EXAMPLE', []);
+    expectTimestamps('* A\n#+begin_comment\n<2026-10-01>\n#+end_comment', []);
+    expectTimestamps('* A\n#+begin_quote\n<2026-10-01>\n#+end_quote', [
+      (start: 18, markup: '<2026-10-01>'),
+    ]);
+    expectTimestamps('* A\n:LOGBOOK:\n<2026-10-01>', [
+      (start: 14, markup: '<2026-10-01>'),
+    ]);
+    expectTimestamps('* A\n#+begin_src\n<2026-10-01>\n# <2026-10-02>', [
+      (start: 16, markup: '<2026-10-01>'),
+    ]);
+    expectTimestamps(
+      '* A\n:END:\n<2026-10-01>\n:LOGBOOK:\n<2026-10-02>\n:END:',
+      [(start: 10, markup: '<2026-10-01>')],
+    );
+    expectTimestamps('* A\n#+begin_src\n* B <2026-10-01>\n#+end_src', []);
+    test('a headline ends an open block', () {
+      final sections = readText(
+        '* A\n#+begin_src\n* B <2026-10-01>\n<2026-10-02>\n#+end_src',
+        todoStates,
+      );
+
+      expect(sections.last.timestamps.map((t) => t.markup), [
+        '<2026-10-01>',
+        '<2026-10-02>',
+      ]);
+    });
+  });
   group('planning', () {
     expectPlanning(
       '* A\nSCHEDULED: <2026-10-08>',

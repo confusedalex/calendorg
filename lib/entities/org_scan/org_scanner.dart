@@ -53,6 +53,16 @@ const _timestampOrRange = '$_activeTimestamp(?:--$_activeTimestamp)?';
 final _timestampRegex = RegExp(_timestampOrRange);
 final _planningLineRegex = RegExp(r'^\s*(?:SCHEDULED|DEADLINE|CLOSED):');
 final _planningRegex = RegExp('(SCHEDULED|DEADLINE):\\s*($_timestampOrRange)');
+final _ignoredLineRegex = RegExp(r'^\s*(?:#(?:\s|$)|#\+|:(?:\s|$))');
+final _drawerStartRegex = RegExp(
+  r'^\s*:(?!END:)[\w-]+:\s*$',
+  caseSensitive: false,
+);
+final _drawerEndRegex = RegExp(r'^\s*:END:\s*$', caseSensitive: false);
+final _verbatimBlockStartRegex = RegExp(
+  r'^\s*#\+begin_(src|example|export|comment)(?:\s|$)',
+  caseSensitive: false,
+);
 
 List<OrgSection> readText(String text, List<String> todoStates) {
   final sections = <OrgSection>[];
@@ -69,7 +79,9 @@ List<OrgSection> readText(String text, List<String> todoStates) {
         lines.isNotEmpty && _planningLineRegex.hasMatch(lines.first.text)
         ? lines.first
         : null;
-    final bodyLines = planningLine == null ? lines : lines.sublist(1);
+    final bodyLines = _contentLines(
+      planningLine == null ? lines : lines.sublist(1),
+    );
     final (:scheduled, :deadline) = _findPlanning(planningLine);
 
     sections.add(
@@ -99,6 +111,42 @@ List<OrgSection> readText(String text, List<String> todoStates) {
   finishSection(text.length);
 
   return sections;
+}
+
+List<Line> _contentLines(List<Line> lines) {
+  final content = <Line>[];
+  var index = 0;
+
+  while (index < lines.length) {
+    final line = lines[index];
+    final end = _endOfSkippedPart(line.text);
+
+    if (end == null) {
+      if (!_ignoredLineRegex.hasMatch(line.text)) content.add(line);
+      index++;
+      continue;
+    }
+
+    final endIndex = lines.indexWhere((l) => end.hasMatch(l.text), index + 1);
+    if (endIndex == -1) {
+      content.addAll(_contentLines(lines.sublist(index + 1)));
+      break;
+    }
+    index = endIndex + 1;
+  }
+
+  return content;
+}
+
+RegExp? _endOfSkippedPart(String line) {
+  if (_drawerStartRegex.hasMatch(line)) return _drawerEndRegex;
+
+  final block = _verbatimBlockStartRegex.firstMatch(line);
+  if (block == null) return null;
+  return RegExp(
+    '^\\s*#\\+end_${block.group(1)}(?:\\s|\$)',
+    caseSensitive: false,
+  );
 }
 
 ({FoundTimestamp? scheduled, FoundTimestamp? deadline}) _findPlanning(
