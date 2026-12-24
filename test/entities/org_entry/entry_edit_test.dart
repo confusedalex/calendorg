@@ -85,7 +85,7 @@ void main() {
       final markup = applied(
         '* Exam\nSCHEDULED: <2025-05-15>\n',
         (entry) => EntryEdit(
-          oldTimestamp: entry.scheduled!.value as OrgTimestamp,
+          oldTimestamp: entry.scheduled!,
           newTimestamp: stamp('16'),
         ),
       );

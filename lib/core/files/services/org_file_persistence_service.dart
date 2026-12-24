@@ -8,6 +8,9 @@ import '../../../shared/config/preferences_service.dart';
 
 final _log = Logger('OrgFilePersistenceService');
 
+const _entriesCacheVersion = 2;
+String _versioned(String cacheKey) => 'v$_entriesCacheVersion|$cacheKey';
+
 class OrgFilePersistenceService {
   OrgFilePersistenceService(this._prefs, this._filePicker);
   final PreferencesService _prefs;
@@ -53,7 +56,7 @@ class OrgFilePersistenceService {
       );
 
       await _prefs.setStringList(PrefKeys.entriesCache, json);
-      await _prefs.setString(PrefKeys.entriesCacheKey, cacheKey);
+      await _prefs.setString(PrefKeys.entriesCacheKey, _versioned(cacheKey));
     } on Exception catch (e, stack) {
       _log.warning('Error saving entries cache', e, stack);
       rethrow;
@@ -61,7 +64,8 @@ class OrgFilePersistenceService {
   }
 
   Future<List<OrgEntry>?>? loadCachedOrgEntries(String cacheKey) async {
-    if (await _prefs.getString(PrefKeys.entriesCacheKey) != cacheKey) {
+    if (await _prefs.getString(PrefKeys.entriesCacheKey) !=
+        _versioned(cacheKey)) {
       return null;
     }
 
@@ -70,9 +74,14 @@ class OrgFilePersistenceService {
     );
     if (entriesCacheString == null) return null;
 
-    return Isolate.run(
-      () => entriesCacheString.map(OrgEntryMapper.fromJson).toList(),
-    );
+    try {
+      return await Isolate.run(
+        () => entriesCacheString.map(OrgEntryMapper.fromJson).toList(),
+      );
+    } on Object catch (e, stack) {
+      _log.warning('Dropping unreadable entries cache', e, stack);
+      return null;
+    }
   }
 
   Future<

@@ -76,7 +76,10 @@ void main() {
           await prefs.getStringList(PrefKeys.entriesCache),
           entries.map((entry) => entry.toJson()).toList(),
         );
-        expect(await prefs.getString(PrefKeys.entriesCacheKey), 'TODO|DONE|');
+        expect(
+          await prefs.getString(PrefKeys.entriesCacheKey),
+          endsWith('TODO|DONE|'),
+        );
       });
     });
     group('loadCachedOrgEntries()', () {
@@ -96,6 +99,20 @@ void main() {
         await service.saveEntriesCache(entries, 'TODO|DONE|');
 
         expect(await service.loadCachedOrgEntries('TODO|DONE|LATER'), isNull);
+      });
+      test('should ignore a cache from an older app version', () async {
+        await prefs.setString(PrefKeys.entriesCacheKey, 'TODO|DONE|');
+        await prefs.setStringList(PrefKeys.entriesCache, [
+          '{"locator":{"titlePath":["Exam"],"occurrence":0}}',
+        ]);
+
+        expect(await service.loadCachedOrgEntries('TODO|DONE|'), isNull);
+      });
+      test('should return null when the cache cannot be read', () async {
+        await service.saveEntriesCache(const [], 'TODO|DONE|');
+        await prefs.setStringList(PrefKeys.entriesCache, ['{"title": 1}']);
+
+        expect(await service.loadCachedOrgEntries('TODO|DONE|'), isNull);
       });
     });
     group('loadFilePreferences()', () {

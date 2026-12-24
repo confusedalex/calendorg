@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:org_parser/org_parser.dart';
 
 import '../../../core/files/cubit/org_files_cubit.dart';
 import '../../../core/settings/settings_cubit.dart';
@@ -28,8 +27,8 @@ class EventCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final textTheme = theme.textTheme;
-    final scheduled = occurrence.entry.scheduled?.value as OrgTimestamp?;
-    final deadline = occurrence.entry.deadline?.value as OrgTimestamp?;
+    final scheduled = occurrence.entry.scheduled;
+    final deadline = occurrence.entry.deadline;
 
     return Card(
       key: const Key('EventCardAccent'),

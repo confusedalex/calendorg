@@ -1,15 +1,12 @@
 import 'package:dart_mappable/dart_mappable.dart';
 import 'package:org_parser/org_parser.dart';
 
-import '../planning_entry.dart';
 import '../timestamp.dart';
 import 'org_entry_locator.dart';
 
 part 'org_entry.mapper.dart';
 
-@MappableClass(
-  includeCustomMappers: [OrgTimestampMapper(), OrgPlanningEntryMapper()],
-)
+@MappableClass(includeCustomMappers: [OrgTimestampMapper()])
 class OrgEntry with OrgEntryMappable {
   final OrgEntryLocator locator;
   final String filePath;
@@ -19,13 +16,13 @@ class OrgEntry with OrgEntryMappable {
   final String title;
   final List<String> tags;
   final List<OrgTimestamp> timestamps;
-  final OrgPlanningEntry? scheduled;
-  final OrgPlanningEntry? deadline;
+  final OrgTimestamp? scheduled;
+  final OrgTimestamp? deadline;
 
   List<OrgTimestamp> get unifiedTimestamps => [
     ...timestamps,
-    if (scheduled?.value != null) scheduled!.value as OrgTimestamp,
-    if (deadline?.value != null) deadline!.value as OrgTimestamp,
+    ?scheduled,
+    ?deadline,
   ];
 
   OrgEntry({

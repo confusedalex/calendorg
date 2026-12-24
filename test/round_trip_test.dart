@@ -165,7 +165,7 @@ void main() {
     final result = await applyEdit(
       'Exam',
       (entry) => EntryEdit(
-        oldTimestamp: entry.scheduled!.value as OrgTimestamp,
+        oldTimestamp: entry.scheduled!,
         newTimestamp: dateTimeToSimpleTimestamp(
           DateTime(2026, 5, 8, 14, 30),
           true,

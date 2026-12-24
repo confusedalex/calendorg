@@ -67,8 +67,8 @@ OrgEntry? _extractEventFromSection(
     title: headline,
     tags: tags,
     timestamps: foundTimestamps,
-    scheduled: planning.$1,
-    deadline: planning.$2,
+    scheduled: planning.$1?.value as OrgTimestamp?,
+    deadline: planning.$2?.value as OrgTimestamp?,
     filePath: filePath,
     fileHash: fileHash,
   );

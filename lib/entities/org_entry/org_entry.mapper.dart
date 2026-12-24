@@ -15,10 +15,7 @@ class OrgEntryMapper extends ClassMapperBase<OrgEntry> {
   static OrgEntryMapper ensureInitialized() {
     if (_instance == null) {
       MapperContainer.globals.use(_instance = OrgEntryMapper._());
-      MapperContainer.globals.useAll([
-        OrgTimestampMapper(),
-        OrgPlanningEntryMapper(),
-      ]);
+      MapperContainer.globals.useAll([OrgTimestampMapper()]);
       OrgEntryLocatorMapper.ensureInitialized();
     }
     return _instance!;
@@ -52,14 +49,14 @@ class OrgEntryMapper extends ClassMapperBase<OrgEntry> {
     'timestamps',
     _$timestamps,
   );
-  static OrgPlanningEntry? _$scheduled(OrgEntry v) => v.scheduled;
-  static const Field<OrgEntry, OrgPlanningEntry> _f$scheduled = Field(
+  static OrgTimestamp? _$scheduled(OrgEntry v) => v.scheduled;
+  static const Field<OrgEntry, OrgTimestamp> _f$scheduled = Field(
     'scheduled',
     _$scheduled,
     opt: true,
   );
-  static OrgPlanningEntry? _$deadline(OrgEntry v) => v.deadline;
-  static const Field<OrgEntry, OrgPlanningEntry> _f$deadline = Field(
+  static OrgTimestamp? _$deadline(OrgEntry v) => v.deadline;
+  static const Field<OrgEntry, OrgTimestamp> _f$deadline = Field(
     'deadline',
     _$deadline,
     opt: true,
@@ -172,8 +169,8 @@ abstract class OrgEntryCopyWith<$R, $In extends OrgEntry, $Out>
     String? title,
     List<String>? tags,
     List<OrgTimestamp>? timestamps,
-    OrgPlanningEntry? scheduled,
-    OrgPlanningEntry? deadline,
+    OrgTimestamp? scheduled,
+    OrgTimestamp? deadline,
     String? filePath,
     String? fileHash,
   });

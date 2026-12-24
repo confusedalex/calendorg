@@ -60,14 +60,8 @@ List<Occurrence> occurrencesForInDays(
   for (final timestamp in entry.timestamps) {
     addOccurrences(timestamp, OccurrenceKind.timestamp);
   }
-  addOccurrences(
-    entry.scheduled?.value as OrgTimestamp?,
-    OccurrenceKind.scheduled,
-  );
-  addOccurrences(
-    entry.deadline?.value as OrgTimestamp?,
-    OccurrenceKind.deadline,
-  );
+  addOccurrences(entry.scheduled, OccurrenceKind.scheduled);
+  addOccurrences(entry.deadline, OccurrenceKind.deadline);
 
   occurrences.sort((a, b) => a.date.compareTo(b.date));
   return occurrences;
