@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../habit/habit.dart';
 import '../org_entry/org_entry.dart';
 import 'occurrence.dart';
 import 'occurrence_generator.dart';
@@ -12,10 +13,23 @@ List<Occurrence> occurrencesInRange(
   final end = dayKeyOf(window.end);
 
   return entries
+      .where((entry) => OrgHabit.of(entry) == null)
       .expand<Occurrence>((entry) => occurrencesForInDays(entry, start, end))
       .toList()
     ..sort((a, b) => a.date.compareTo(b.date));
 }
+
+List<Occurrence> dueHabitsOn(List<OrgEntry> entries, DateTime today) => [
+  for (final entry in entries)
+    if (OrgHabit.of(entry) case final habit?
+        when habit.scheduled <= dayNumber(today))
+      Occurrence(
+        entry: entry,
+        date: DateTime(today.year, today.month, today.day),
+        kind: OccurrenceKind.scheduled,
+        timestamp: entry.scheduled!,
+      ),
+];
 
 String dateKey(DateTime date) {
   final month = date.month.toString().padLeft(2, '0');

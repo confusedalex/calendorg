@@ -25,10 +25,10 @@ class TodayPage extends StatelessWidget {
     final now = DateTime.now();
     const days = 3;
     final endDate = now.add(const Duration(days: days));
-    final occurrences = occurrencesInRange(
-      entries,
-      DateTimeRange(start: now, end: endDate),
-    );
+    final occurrences = [
+      ...dueHabitsOn(entries, now),
+      ...occurrencesInRange(entries, DateTimeRange(start: now, end: endDate)),
+    ]..sort((a, b) => a.date.compareTo(b.date));
     final byDay = groupBy(occurrences, (o) => dateKey(o.date));
     final theme = Theme.of(context);
 
