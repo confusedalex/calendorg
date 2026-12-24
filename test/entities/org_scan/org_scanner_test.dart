@@ -153,6 +153,76 @@ void main() {
       (start: 4, markup: '<2026-10-08>'),
     ]);
   });
+  group('planning', () {
+    expectPlanning(
+      '* A\nSCHEDULED: <2026-10-08>',
+      scheduled: (start: 15, markup: '<2026-10-08>'),
+    );
+    expectPlanning(
+      '* A\nDEADLINE: <2026-10-09>',
+      deadline: (start: 14, markup: '<2026-10-09>'),
+    );
+    expectPlanning(
+      '* A\nSCHEDULED: <2026-10-08> DEADLINE: <2026-10-09>',
+      scheduled: (start: 15, markup: '<2026-10-08>'),
+      deadline: (start: 38, markup: '<2026-10-09>'),
+    );
+    expectPlanning(
+      '* A\n  DEADLINE: <2026-10-09>   SCHEDULED: <2026-10-08>',
+      scheduled: (start: 42, markup: '<2026-10-08>'),
+      deadline: (start: 16, markup: '<2026-10-09>'),
+    );
+    expectPlanning(
+      '* A\nCLOSED: [2026-10-07] SCHEDULED: <2026-10-08>',
+      scheduled: (start: 36, markup: '<2026-10-08>'),
+    );
+    expectPlanning(
+      '* A\nSCHEDULED: <2026-10-08>\n<2026-10-10>',
+      scheduled: (start: 15, markup: '<2026-10-08>'),
+      timestamps: [(start: 28, markup: '<2026-10-10>')],
+    );
+    expectPlanning(
+      '* A\ntext\nSCHEDULED: <2026-10-08>',
+      timestamps: [(start: 20, markup: '<2026-10-08>')],
+    );
+    expectPlanning(
+      '* A\n\nSCHEDULED: <2026-10-08>',
+      timestamps: [(start: 16, markup: '<2026-10-08>')],
+    );
+    expectPlanning('* A\nCLOSED: [2026-10-08]');
+    expectPlanning(
+      '* A\n<2026-10-08>',
+      timestamps: [(start: 4, markup: '<2026-10-08>')],
+    );
+    expectPlanning(
+      '* A\nSCHEDULED: <2026-10-08>\n* B\nDEADLINE: <2026-10-09>',
+      scheduled: (start: 15, markup: '<2026-10-08>'),
+    );
+  });
+}
+
+void expectPlanning(
+  String text, {
+  FoundTimestamp? scheduled,
+  FoundTimestamp? deadline,
+  List<FoundTimestamp> timestamps = const [],
+}) {
+  test('should find planning in ${text.replaceAll('\n', r'\n')}', () {
+    final section = readText(text, todoStates).first;
+
+    expect(section.scheduled, scheduled);
+    expect(section.deadline, deadline);
+    expect(section.timestamps, timestamps);
+    for (final timestamp in [?section.scheduled, ?section.deadline]) {
+      expect(
+        text.substring(
+          timestamp.start,
+          timestamp.start + timestamp.markup.length,
+        ),
+        timestamp.markup,
+      );
+    }
+  });
 }
 
 void expectTimestamps(String text, List<FoundTimestamp> timestamps) {

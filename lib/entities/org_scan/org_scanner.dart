@@ -29,6 +29,8 @@ class OrgSection {
   final int end;
   final List<Line> lines;
   final List<FoundTimestamp> timestamps;
+  final FoundTimestamp? scheduled;
+  final FoundTimestamp? deadline;
 
   OrgSection({
     required this.heading,
@@ -36,6 +38,8 @@ class OrgSection {
     required this.end,
     required this.lines,
     required this.timestamps,
+    required this.scheduled,
+    required this.deadline,
   });
 }
 
@@ -45,7 +49,10 @@ final _priorityRegex = RegExp(r'\[#([A-Z]|[0-9]{1,2})\]');
 final _lineEndRegex = RegExp(r'\r?\n');
 
 const _activeTimestamp = r'<\d{4}-\d{2}-\d{2}(?: [^<>\n]*)?>';
-final _timestampRegex = RegExp('$_activeTimestamp(?:--$_activeTimestamp)?');
+const _timestampOrRange = '$_activeTimestamp(?:--$_activeTimestamp)?';
+final _timestampRegex = RegExp(_timestampOrRange);
+final _planningLineRegex = RegExp(r'^\s*(?:SCHEDULED|DEADLINE|CLOSED):');
+final _planningRegex = RegExp('(SCHEDULED|DEADLINE):\\s*($_timestampOrRange)');
 
 List<OrgSection> readText(String text, List<String> todoStates) {
   final sections = <OrgSection>[];
@@ -57,13 +64,23 @@ List<OrgSection> readText(String text, List<String> todoStates) {
   void finishSection(int end) {
     final current = heading;
     if (current == null) return;
+
+    final planningLine =
+        lines.isNotEmpty && _planningLineRegex.hasMatch(lines.first.text)
+        ? lines.first
+        : null;
+    final bodyLines = planningLine == null ? lines : lines.sublist(1);
+    final (:scheduled, :deadline) = _findPlanning(planningLine);
+
     sections.add(
       OrgSection(
         heading: current,
         start: start,
         end: end,
         lines: lines,
-        timestamps: _findTimestamps(current, start, lines),
+        timestamps: _findTimestamps(current, start, bodyLines),
+        scheduled: scheduled,
+        deadline: deadline,
       ),
     );
   }
@@ -82,6 +99,29 @@ List<OrgSection> readText(String text, List<String> todoStates) {
   finishSection(text.length);
 
   return sections;
+}
+
+({FoundTimestamp? scheduled, FoundTimestamp? deadline}) _findPlanning(
+  Line? line,
+) {
+  FoundTimestamp? scheduled;
+  FoundTimestamp? deadline;
+  if (line == null) return (scheduled: null, deadline: null);
+
+  for (final match in _planningRegex.allMatches(line.text)) {
+    final markup = match.group(2)!;
+    final timestamp = (
+      start: line.start + match.end - markup.length,
+      markup: markup,
+    );
+    if (match.group(1) == 'SCHEDULED') {
+      scheduled = timestamp;
+    } else {
+      deadline = timestamp;
+    }
+  }
+
+  return (scheduled: scheduled, deadline: deadline);
 }
 
 List<FoundTimestamp> _findTimestamps(
