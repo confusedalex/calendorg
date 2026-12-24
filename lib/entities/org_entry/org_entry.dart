@@ -17,6 +17,7 @@ class OrgEntry with OrgEntryMappable {
   final OrgTimestamp? deadline;
   final OrgTextRange titleRange;
   final List<OrgTextRange> timestampRanges;
+  final List<DateTime>? habitDoneDates;
 
   List<OrgTimestamp> get unifiedTimestamps => [
     ...timestamps,
@@ -35,6 +36,7 @@ class OrgEntry with OrgEntryMappable {
     this.deadline,
     required this.titleRange,
     required this.timestampRanges,
+    this.habitDoneDates,
   });
 }
 

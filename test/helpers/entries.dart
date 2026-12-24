@@ -5,6 +5,7 @@ List<OrgEntry> parseEntries(
   String markup, {
   Set<String> ignored = const {},
   List<String> keywords = const ['TODO', 'DONE'],
+  List<String> doneKeywords = const ['DONE'],
   String filePath = 'test.org',
   String fileHash = 'hash',
 }) => parser.parseEntries(
@@ -12,5 +13,6 @@ List<OrgEntry> parseEntries(
   filePath: filePath,
   fileHash: fileHash,
   keywords: [...keywords, ...ignored],
+  doneKeywords: doneKeywords,
   ignored: ignored,
 );

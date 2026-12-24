@@ -8,7 +8,7 @@ import '../../../shared/config/preferences_service.dart';
 
 final _log = Logger('OrgFilePersistenceService');
 
-const _entriesCacheVersion = 2;
+const _entriesCacheVersion = 3;
 String _versioned(String cacheKey) => 'v$_entriesCacheVersion|$cacheKey';
 
 class OrgFilePersistenceService {

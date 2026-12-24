@@ -1,5 +1,6 @@
 import 'package:org_parser/org_parser.dart' show OrgTimestamp;
 
+import '../habit/habit.dart';
 import '../org_scan/org_scanner.dart';
 import '../org_scan/timestamp_parser.dart';
 import 'org_entry.dart';
@@ -11,6 +12,7 @@ List<OrgEntry> parseEntries(
   required String filePath,
   required String fileHash,
   required List<String> keywords,
+  List<String> doneKeywords = const [],
   Set<String> ignored = const {},
 }) {
   final entries = <OrgEntry>[];
@@ -28,7 +30,7 @@ List<OrgEntry> parseEntries(
     ancestors.add(section);
 
     if (ignored.contains(section.heading.keyword)) continue;
-    final entry = _entryOf(section, tags, filePath, fileHash);
+    final entry = _entryOf(section, tags, filePath, fileHash, doneKeywords);
     if (entry != null) entries.add(entry);
   }
 
@@ -40,6 +42,7 @@ OrgEntry? _entryOf(
   List<String> tags,
   String filePath,
   String fileHash,
+  List<String> doneKeywords,
 ) {
   final heading = section.heading;
   final titleRange = OrgTextRange(
@@ -81,6 +84,9 @@ OrgEntry? _entryOf(
     deadline: deadline?.$1,
     titleRange: titleRange,
     timestampRanges: [...ranges, ?scheduled?.$2, ?deadline?.$2],
+    habitDoneDates: section.property('STYLE') == 'habit'
+        ? habitDoneDates(section.lines.map((line) => line.text), doneKeywords)
+        : null,
   );
 }
 

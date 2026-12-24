@@ -70,6 +70,12 @@ class OrgEntryMapper extends ClassMapperBase<OrgEntry> {
     'timestampRanges',
     _$timestampRanges,
   );
+  static List<DateTime>? _$habitDoneDates(OrgEntry v) => v.habitDoneDates;
+  static const Field<OrgEntry, List<DateTime>> _f$habitDoneDates = Field(
+    'habitDoneDates',
+    _$habitDoneDates,
+    opt: true,
+  );
 
   @override
   final MappableFields<OrgEntry> fields = const {
@@ -83,6 +89,7 @@ class OrgEntryMapper extends ClassMapperBase<OrgEntry> {
     #deadline: _f$deadline,
     #titleRange: _f$titleRange,
     #timestampRanges: _f$timestampRanges,
+    #habitDoneDates: _f$habitDoneDates,
   };
 
   static OrgEntry _instantiate(DecodingData data) {
@@ -97,6 +104,7 @@ class OrgEntryMapper extends ClassMapperBase<OrgEntry> {
       deadline: data.dec(_f$deadline),
       titleRange: data.dec(_f$titleRange),
       timestampRanges: data.dec(_f$timestampRanges),
+      habitDoneDates: data.dec(_f$habitDoneDates),
     );
   }
 
@@ -167,6 +175,8 @@ abstract class OrgEntryCopyWith<$R, $In extends OrgEntry, $Out>
     OrgTextRangeCopyWith<$R, OrgTextRange, OrgTextRange>
   >
   get timestampRanges;
+  ListCopyWith<$R, DateTime, ObjectCopyWith<$R, DateTime, DateTime>>?
+  get habitDoneDates;
   $R call({
     String? filePath,
     String? fileHash,
@@ -178,6 +188,7 @@ abstract class OrgEntryCopyWith<$R, $In extends OrgEntry, $Out>
     OrgTimestamp? deadline,
     OrgTextRange? titleRange,
     List<OrgTextRange>? timestampRanges,
+    List<DateTime>? habitDoneDates,
   });
   OrgEntryCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -219,6 +230,15 @@ class _OrgEntryCopyWithImpl<$R, $Out>
     (v) => call(timestampRanges: v),
   );
   @override
+  ListCopyWith<$R, DateTime, ObjectCopyWith<$R, DateTime, DateTime>>?
+  get habitDoneDates => $value.habitDoneDates != null
+      ? ListCopyWith(
+          $value.habitDoneDates!,
+          (v, t) => ObjectCopyWith(v, $identity, t),
+          (v) => call(habitDoneDates: v),
+        )
+      : null;
+  @override
   $R call({
     String? filePath,
     String? fileHash,
@@ -230,6 +250,7 @@ class _OrgEntryCopyWithImpl<$R, $Out>
     Object? deadline = $none,
     OrgTextRange? titleRange,
     List<OrgTextRange>? timestampRanges,
+    Object? habitDoneDates = $none,
   }) => $apply(
     FieldCopyWithData({
       if (filePath != null) #filePath: filePath,
@@ -242,6 +263,7 @@ class _OrgEntryCopyWithImpl<$R, $Out>
       if (deadline != $none) #deadline: deadline,
       if (titleRange != null) #titleRange: titleRange,
       if (timestampRanges != null) #timestampRanges: timestampRanges,
+      if (habitDoneDates != $none) #habitDoneDates: habitDoneDates,
     }),
   );
   @override
@@ -256,6 +278,7 @@ class _OrgEntryCopyWithImpl<$R, $Out>
     deadline: data.get(#deadline, or: $value.deadline),
     titleRange: data.get(#titleRange, or: $value.titleRange),
     timestampRanges: data.get(#timestampRanges, or: $value.timestampRanges),
+    habitDoneDates: data.get(#habitDoneDates, or: $value.habitDoneDates),
   );
 
   @override
